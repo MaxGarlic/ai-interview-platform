@@ -45,9 +45,9 @@ export const appRouter = router({
       }),
     
     stopRecording: protectedProcedure
-      .input(z.object({ recordingId: z.string() }))
+      .input(z.object({ roomName: z.string() }))
       .mutation(async ({ input }) => {
-        await stopRecording(input.recordingId);
+        await stopRecording(input.roomName);
         return { success: true };
       }),
     

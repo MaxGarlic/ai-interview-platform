@@ -85,11 +85,11 @@ export default function TestVideo() {
   };
 
   const handleStopRecording = async () => {
-    if (!recordingId) return;
+    if (!roomName || !recordingId) return;
     
     try {
       setError("");
-      await stopRecordingMutation.mutateAsync({ recordingId });
+      await stopRecordingMutation.mutateAsync({ roomName });
       setIsRecording(false);
       setRecordingStatus("Processing...");
     } catch (err: any) {

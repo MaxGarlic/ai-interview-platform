@@ -70,3 +70,7 @@
 - [x] Fix Daily.co room permissions - "You are not allowed to join this meeting" error
 - [x] Update room creation to allow public access for testing
 
+
+- [x] Fix Daily.co start recording API endpoint - "api endpoint does not exist" error
+- [x] Update recording start/stop API calls to match Daily.co v1 API
+

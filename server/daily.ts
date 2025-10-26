@@ -64,15 +64,13 @@ export async function createDailyRoom(roomName: string): Promise<DailyRoom> {
  * Start cloud recording for a room
  */
 export async function startRecording(roomName: string): Promise<DailyRecording> {
-  const response = await fetch(`${DAILY_API_BASE}/recordings/start`, {
+  const response = await fetch(`${DAILY_API_BASE}/rooms/${roomName}/recordings/start`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${DAILY_API_KEY}`,
     },
-    body: JSON.stringify({
-      room_name: roomName,
-    }),
+    body: JSON.stringify({}), // Empty body - room name is in URL
   });
 
   if (!response.ok) {
@@ -86,12 +84,15 @@ export async function startRecording(roomName: string): Promise<DailyRecording> 
 /**
  * Stop cloud recording
  */
-export async function stopRecording(recordingId: string): Promise<void> {
-  const response = await fetch(`${DAILY_API_BASE}/recordings/${recordingId}/stop`, {
+export async function stopRecording(roomName: string, instanceId?: string): Promise<void> {
+  const body = instanceId ? JSON.stringify({ instanceId }) : JSON.stringify({});
+  const response = await fetch(`${DAILY_API_BASE}/rooms/${roomName}/recordings/stop`, {
     method: 'POST',
     headers: {
+      'Content-Type': 'application/json',
       'Authorization': `Bearer ${DAILY_API_KEY}`,
     },
+    body,
   });
 
   if (!response.ok) {
