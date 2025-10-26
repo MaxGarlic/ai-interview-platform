@@ -64,3 +64,9 @@
 - [ ] Document API endpoints
 - [ ] Add deployment guide
 
+
+
+## Bugs to Fix
+- [x] Fix Daily.co room permissions - "You are not allowed to join this meeting" error
+- [x] Update room creation to allow public access for testing
+

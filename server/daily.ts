@@ -39,7 +39,7 @@ export async function createDailyRoom(roomName: string): Promise<DailyRoom> {
     },
     body: JSON.stringify({
       name: roomName,
-      privacy: 'private',
+      privacy: 'public', // Allow anyone with link to join
       properties: {
         enable_recording: 'cloud',
         enable_screenshare: false,
