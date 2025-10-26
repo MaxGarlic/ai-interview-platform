@@ -12,30 +12,30 @@
 
 ## Milestone 2: Database & Interview Creation
 - [x] Create database schema (interviews, recordings, interview_responses, interview_access_logs)
-- [ ] Add industry-specific question templates (SaaS, E-commerce, Healthcare, etc.)
-- [ ] Create admin dashboard UI (`/admin/dashboard`)
-- [ ] Build "Create Interview" form with all customization options
-- [ ] Implement interview type selection (B2B/B2C)
-- [ ] Implement industry dropdown with question loading
-- [ ] Add custom questions (add/edit/reorder functionality)
-- [ ] Add toggle: Allow video disable
-- [ ] Add toggle: Require name confirmation
-- [ ] Generate unique interview links (nanoid)
-- [ ] Implement "Copy Link" functionality
-- [ ] Create interview list view with filters
+- [x] Add industry-specific question templates (SaaS, E-commerce, Healthcare, etc.)
+- [x] Create admin dashboard UI (`/admin/dashboard`)
+- [x] Build "Create Interview" form with all customization options
+- [x] Implement interview type selection (B2B/B2C)
+- [x] Implement industry dropdown with question loading
+- [x] Add custom questions (add/edit/reorder functionality)
+- [x] Add toggle: Allow video disable
+- [x] Add toggle: Require name confirmation
+- [x] Generate unique interview links (nanoid)
+- [x] Implement "Copy Link" functionality
+- [x] Create interview list view with filters
 
 ## Milestone 3: Interview Landing & Pre-Interview Flow
-- [ ] Create interview landing page (`/interview/[linkId]`)
-- [ ] Fetch interview data by linkId
-- [ ] Build welcome screen with personalized greeting
-- [ ] Implement name confirmation step (conditional)
-- [ ] Request camera/microphone permissions
-- [ ] Build video preview screen with framing guides
-- [ ] Add audio level meter
-- [ ] Implement device switching (camera/microphone)
-- [ ] Add "Disable Video" toggle (conditional)
-- [ ] Create "Start Interview" button with 3-2-1 countdown
-- [ ] Handle error states (not found, expired, completed)
+- [x] Create interview landing page (`/interview/[linkId]`)
+- [x] Fetch interview data by linkId
+- [x] Build welcome screen with personalized greeting
+- [x] Implement name confirmation step (conditional)
+- [x] Request camera/microphone permissions
+- [x] Build video preview screen with framing guides
+- [ ] Add audio level meter (basic implementation)
+- [x] Implement device switching (camera/microphone)
+- [x] Add "Disable Video" toggle (conditional)
+- [x] Create "Start Interview" button with 3-2-1 countdown
+- [x] Handle error states (not found, expired, completed)
 
 ## Future Milestones (Post-POC)
 - [ ] Milestone 4: Daily.co Recording Integration

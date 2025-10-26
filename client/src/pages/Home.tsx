@@ -64,10 +64,11 @@ export default function Home() {
                     Test Video Recording
                   </Button>
                 </Link>
-                <Button size="lg" variant="outline" disabled>
-                  Admin Dashboard
-                  <span className="ml-2 text-xs">(Coming Soon)</span>
-                </Button>
+                <Link href="/admin/dashboard">
+                  <Button size="lg" variant="outline">
+                    Admin Dashboard
+                  </Button>
+                </Link>
               </div>
             </div>
           ) : (

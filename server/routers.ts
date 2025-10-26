@@ -5,6 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { createDailyRoom, startRecording, stopRecording, getRecording } from "./daily";
 import { nanoid } from "nanoid";
+import * as db from "./db";
 
 export const appRouter = router({
   system: systemRouter,
@@ -55,6 +56,72 @@ export const appRouter = router({
       .query(async ({ input }) => {
         const recording = await getRecording(input.recordingId);
         return recording;
+      }),
+  }),
+
+  // Interview management
+  interview: router({
+    create: protectedProcedure
+      .input(z.object({
+        intervieweeName: z.string(),
+        intervieweeEmail: z.string().email().optional(),
+        companyName: z.string(),
+        businessType: z.enum(['b2b', 'b2c']),
+        industry: z.string(),
+        goals: z.array(z.string()).optional(),
+        customQuestions: z.array(z.object({
+          id: z.string(),
+          text: z.string(),
+          order: z.number(),
+        })).optional(),
+        allowVideoDisable: z.enum(['yes', 'no']).default('no'),
+        requireNameConfirmation: z.enum(['yes', 'no']).default('no'),
+        expectedDuration: z.number().default(30),
+        expirationDate: z.date().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const interviewId = nanoid(16);
+        const uniqueLink = nanoid(12);
+        
+        const interview = await db.createInterview({
+          id: interviewId,
+          createdBy: ctx.user.id,
+          uniqueLink,
+          status: 'scheduled',
+          ...input,
+        });
+        
+        return {
+          id: interview.id,
+          uniqueLink: interview.uniqueLink,
+        };
+      }),
+    
+    list: protectedProcedure
+      .query(async ({ ctx }) => {
+        return await db.getInterviewsByUser(ctx.user.id);
+      }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.string() }))
+      .query(async ({ input }) => {
+        return await db.getInterviewById(input.id);
+      }),
+    
+    getByLink: publicProcedure
+      .input(z.object({ uniqueLink: z.string() }))
+      .query(async ({ input }) => {
+        return await db.getInterviewByLink(input.uniqueLink);
+      }),
+    
+    updateStatus: protectedProcedure
+      .input(z.object({
+        id: z.string(),
+        status: z.enum(['scheduled', 'in_progress', 'completed', 'expired', 'failed']),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateInterviewStatus(input.id, input.status);
+        return { success: true };
       }),
   }),
 });

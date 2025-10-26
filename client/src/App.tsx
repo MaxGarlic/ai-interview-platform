@@ -6,14 +6,20 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import TestVideo from "./pages/TestVideo";
+import AdminDashboard from "./pages/AdminDashboard";
+import CreateInterview from "./pages/CreateInterview";
+import InterviewLanding from "./pages/InterviewLanding";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
-      <Route path={"/test-video"} component={TestVideo} />
-      <Route path={"/404"} component={NotFound} />
+      <Route path="/test-video" component={TestVideo} />
+      <Route path="/admin/dashboard" component={AdminDashboard} />
+      <Route path="/admin/create-interview" component={CreateInterview} />
+      <Route path="/interview/:linkId" component={InterviewLanding} />
+      <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>
@@ -42,3 +48,4 @@ function App() {
 }
 
 export default App;
+

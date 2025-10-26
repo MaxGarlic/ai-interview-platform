@@ -1,0 +1,447 @@
+import { useState, useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Video, Mic, MicOff, VideoOff, Loader2, AlertCircle, CheckCircle2, Camera } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { useRoute } from "wouter";
+
+export default function InterviewLanding() {
+  const [, params] = useRoute("/interview/:linkId");
+  const linkId = params?.linkId || "";
+  
+  const [step, setStep] = useState<'loading' | 'welcome' | 'name-confirm' | 'setup' | 'countdown' | 'error'>('loading');
+  const [confirmedName, setConfirmedName] = useState("");
+  const [videoEnabled, setVideoEnabled] = useState(true);
+  const [audioEnabled, setAudioEnabled] = useState(true);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [countdown, setCountdown] = useState(3);
+  const [error, setError] = useState("");
+  const [devices, setDevices] = useState<{ cameras: MediaDeviceInfo[]; microphones: MediaDeviceInfo[] }>({
+    cameras: [],
+    microphones: [],
+  });
+  const [selectedCamera, setSelectedCamera] = useState<string>("");
+  const [selectedMicrophone, setSelectedMicrophone] = useState<string>("");
+  
+  const videoRef = useRef<HTMLVideoElement>(null);
+  
+  const interviewQuery = trpc.interview.getByLink.useQuery(
+    { uniqueLink: linkId },
+    { enabled: !!linkId }
+  );
+
+  const interview = interviewQuery.data;
+
+  // Load interview data
+  useEffect(() => {
+    if (interviewQuery.isLoading) {
+      setStep('loading');
+    } else if (interviewQuery.error) {
+      setStep('error');
+      setError("Interview not found or has expired");
+    } else if (interview) {
+      if (interview.status === 'completed') {
+        setStep('error');
+        setError("This interview has already been completed");
+      } else if (interview.status === 'expired') {
+        setStep('error');
+        setError("This interview link has expired");
+      } else {
+        setStep('welcome');
+        setConfirmedName(interview.intervieweeName);
+      }
+    }
+  }, [interviewQuery.isLoading, interviewQuery.error, interview]);
+
+  // Request media permissions and enumerate devices
+  const requestPermissions = async () => {
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      });
+      setStream(mediaStream);
+      
+      // Enumerate devices
+      const deviceList = await navigator.mediaDevices.enumerateDevices();
+      const cameras = deviceList.filter(d => d.kind === 'videoinput');
+      const microphones = deviceList.filter(d => d.kind === 'audioinput');
+      
+      setDevices({ cameras, microphones });
+      
+      if (cameras.length > 0) setSelectedCamera(cameras[0].deviceId);
+      if (microphones.length > 0) setSelectedMicrophone(microphones[0].deviceId);
+      
+      setStep('setup');
+    } catch (err: any) {
+      setError(`Camera/microphone access denied: ${err.message}`);
+      setStep('error');
+    }
+  };
+
+  // Update video element when stream changes
+  useEffect(() => {
+    if (videoRef.current && stream) {
+      videoRef.current.srcObject = stream;
+    }
+  }, [stream]);
+
+  // Handle device switching
+  const switchDevice = async (type: 'video' | 'audio', deviceId: string) => {
+    if (!stream) return;
+    
+    try {
+      const constraints: MediaStreamConstraints = {
+        video: type === 'video' ? { deviceId: { exact: deviceId } } : videoEnabled,
+        audio: type === 'audio' ? { deviceId: { exact: deviceId } } : audioEnabled,
+      };
+      
+      const newStream = await navigator.mediaDevices.getUserMedia(constraints);
+      
+      // Stop old tracks
+      stream.getTracks().forEach(track => track.stop());
+      
+      setStream(newStream);
+      
+      if (type === 'video') setSelectedCamera(deviceId);
+      if (type === 'audio') setSelectedMicrophone(deviceId);
+    } catch (err: any) {
+      setError(`Failed to switch device: ${err.message}`);
+    }
+  };
+
+  // Toggle video/audio
+  const toggleVideo = () => {
+    if (stream) {
+      stream.getVideoTracks().forEach(track => {
+        track.enabled = !track.enabled;
+      });
+      setVideoEnabled(!videoEnabled);
+    }
+  };
+
+  const toggleAudio = () => {
+    if (stream) {
+      stream.getAudioTracks().forEach(track => {
+        track.enabled = !track.enabled;
+      });
+      setAudioEnabled(!audioEnabled);
+    }
+  };
+
+  // Start countdown
+  const startCountdown = () => {
+    setStep('countdown');
+    setCountdown(3);
+    
+    const interval = setInterval(() => {
+      setCountdown(prev => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          // TODO: Navigate to actual interview page
+          alert("Interview would start here! (Not implemented in POC)");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  if (step === 'loading') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-indigo-600 mx-auto mb-4" />
+          <p className="text-slate-600">Loading interview...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 'error') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-8">
+        <Card className="max-w-md w-full">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+              <AlertCircle className="h-8 w-8 text-red-600" />
+            </div>
+            <CardTitle>Unable to Load Interview</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (step === 'welcome') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-8">
+        <Card className="max-w-2xl w-full">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center">
+              <Video className="h-8 w-8 text-indigo-600" />
+            </div>
+            <CardTitle className="text-3xl">Welcome, {interview?.intervieweeName}!</CardTitle>
+            <CardDescription className="text-base mt-2">
+              You've been invited to participate in an AI-powered interview
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="bg-slate-50 p-6 rounded-lg space-y-3">
+              <h3 className="font-semibold text-slate-900">What to expect:</h3>
+              <p className="text-sm text-slate-600">
+                Our AI interviewer will ask you about your experience with <strong>{interview?.companyName}</strong>. 
+                This is a {interview?.businessType === 'b2b' ? 'business-focused' : 'personal experience'} interview 
+                from the {interview?.industry} industry.
+              </p>
+              <p className="text-sm text-slate-600">
+                <strong>Duration:</strong> Approximately {interview?.expectedDuration} minutes
+              </p>
+              <p className="text-sm text-slate-600">
+                The conversation will be natural and conversational. Take your time with your responses, 
+                and feel free to elaborate on your experiences.
+              </p>
+            </div>
+
+            {interview?.goals && interview.goals.length > 0 && (
+              <div className="bg-blue-50 p-6 rounded-lg">
+                <h3 className="font-semibold text-slate-900 mb-2">Interview Goals:</h3>
+                <ul className="space-y-1">
+                  {interview.goals.map((goal, idx) => (
+                    <li key={idx} className="text-sm text-slate-600 flex items-start gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                      {goal}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="bg-slate-50 p-4 rounded-lg">
+              <p className="text-xs text-slate-500">
+                <strong>Privacy:</strong> This interview will be recorded and shared with {interview?.companyName}. 
+                Your responses will be used for testimonial and feedback purposes.
+              </p>
+            </div>
+
+            <Button
+              onClick={() => {
+                if (interview?.requireNameConfirmation === 'yes') {
+                  setStep('name-confirm');
+                } else {
+                  requestPermissions();
+                }
+              }}
+              size="lg"
+              className="w-full gap-2"
+            >
+              <Video className="h-5 w-5" />
+              Continue to Setup
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (step === 'name-confirm') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-8">
+        <Card className="max-w-md w-full">
+          <CardHeader>
+            <CardTitle>Confirm Your Name</CardTitle>
+            <CardDescription>Please verify your name before we begin</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="name">Your Name</Label>
+              <Input
+                id="name"
+                value={confirmedName}
+                onChange={(e) => setConfirmedName(e.target.value)}
+                placeholder="Enter your name"
+              />
+            </div>
+            <Button
+              onClick={requestPermissions}
+              disabled={!confirmedName.trim()}
+              size="lg"
+              className="w-full"
+            >
+              Confirm and Continue
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (step === 'setup') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+        <div className="max-w-4xl mx-auto space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Camera & Microphone Setup</CardTitle>
+              <CardDescription>
+                Make sure you're well-lit and centered in the frame
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Video Preview */}
+              <div className="relative bg-slate-900 rounded-lg overflow-hidden aspect-video">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover"
+                />
+                
+                {/* Framing guide overlay */}
+                <div className="absolute inset-0 pointer-events-none">
+                  <div className="absolute inset-0 border-2 border-dashed border-white/30 m-12"></div>
+                  <div className="absolute top-4 left-4 bg-black/50 text-white text-xs px-2 py-1 rounded">
+                    Position yourself in the center
+                  </div>
+                </div>
+
+                {!videoEnabled && (
+                  <div className="absolute inset-0 bg-slate-900 flex items-center justify-center">
+                    <VideoOff className="h-12 w-12 text-slate-400" />
+                  </div>
+                )}
+              </div>
+
+              {/* Controls */}
+              <div className="flex gap-4 justify-center">
+                <Button
+                  variant={videoEnabled ? "default" : "destructive"}
+                  onClick={toggleVideo}
+                  className="gap-2"
+                >
+                  {videoEnabled ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
+                  {videoEnabled ? "Camera On" : "Camera Off"}
+                </Button>
+                <Button
+                  variant={audioEnabled ? "default" : "destructive"}
+                  onClick={toggleAudio}
+                  className="gap-2"
+                >
+                  {audioEnabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+                  {audioEnabled ? "Mic On" : "Mic Off"}
+                </Button>
+              </div>
+
+              {/* Device Selection */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="camera">Camera</Label>
+                  <select
+                    id="camera"
+                    value={selectedCamera}
+                    onChange={(e) => switchDevice('video', e.target.value)}
+                    className="w-full px-3 py-2 border rounded-md mt-1"
+                  >
+                    {devices.cameras.map(device => (
+                      <option key={device.deviceId} value={device.deviceId}>
+                        {device.label || `Camera ${device.deviceId.slice(0, 5)}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="microphone">Microphone</Label>
+                  <select
+                    id="microphone"
+                    value={selectedMicrophone}
+                    onChange={(e) => switchDevice('audio', e.target.value)}
+                    className="w-full px-3 py-2 border rounded-md mt-1"
+                  >
+                    {devices.microphones.map(device => (
+                      <option key={device.deviceId} value={device.deviceId}>
+                        {device.label || `Microphone ${device.deviceId.slice(0, 5)}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {interview?.allowVideoDisable === 'yes' && (
+                <Alert>
+                  <Camera className="h-4 w-4" />
+                  <AlertDescription>
+                    You can disable your video and complete this as an audio-only interview if you prefer.
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <Button
+                onClick={startCountdown}
+                size="lg"
+                className="w-full gap-2"
+              >
+                <CheckCircle2 className="h-5 w-5" />
+                I'm Ready - Start Interview
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Tips for a Great Interview</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  Position yourself in the center of the frame
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  Ensure good lighting (face the light source)
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  Find a quiet location with minimal background noise
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  Speak naturally and take your time with responses
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  Look at the camera when speaking
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 'countdown') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-9xl font-bold text-indigo-600 mb-4">
+            {countdown}
+          </div>
+          <p className="text-2xl text-slate-600">Starting interview...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
