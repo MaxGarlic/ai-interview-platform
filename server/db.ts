@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, interviews, recordings, interviewResponses, interviewAccessLogs, InsertInterview, InsertRecording, InsertInterviewResponse, InsertInterviewAccessLog } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,87 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Interview helpers
+export async function createInterview(interview: InsertInterview) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(interviews).values(interview);
+  return interview;
+}
+
+export async function getInterviewById(id: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(interviews).where(eq(interviews.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getInterviewByLink(uniqueLink: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(interviews).where(eq(interviews.uniqueLink, uniqueLink)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getInterviewsByUser(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(interviews).where(eq(interviews.createdBy, userId));
+}
+
+export async function updateInterviewStatus(id: string, status: "scheduled" | "in_progress" | "completed" | "expired" | "failed") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(interviews).set({ status }).where(eq(interviews.id, id));
+}
+
+export async function updateInterviewDailyRoom(id: string, roomUrl: string, roomName: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(interviews).set({ dailyRoomUrl: roomUrl, dailyRoomName: roomName }).where(eq(interviews.id, id));
+}
+
+// Recording helpers
+export async function createRecording(recording: InsertRecording) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(recordings).values(recording);
+  return recording;
+}
+
+export async function getRecordingsByInterviewId(interviewId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(recordings).where(eq(recordings.interviewId, interviewId));
+}
+
+export async function updateRecordingStatus(id: string, status: "recording" | "processing" | "ready" | "failed") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(recordings).set({ status }).where(eq(recordings.id, id));
+}
+
+// Access log helpers
+export async function createAccessLog(log: InsertInterviewAccessLog) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(interviewAccessLogs).values(log);
+}
+
+export async function getAccessLogsByInterviewId(interviewId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(interviewAccessLogs).where(eq(interviewAccessLogs.interviewId, interviewId));
+}
+
