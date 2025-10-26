@@ -74,3 +74,7 @@
 - [x] Fix Daily.co start recording API endpoint - "api endpoint does not exist" error
 - [x] Update recording start/stop API calls to match Daily.co v1 API
 
+
+- [x] Fix test page to join Daily.co room before starting recording
+- [x] Update recording flow: create room → join room → start recording
+

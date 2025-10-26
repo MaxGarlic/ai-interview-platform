@@ -71,10 +71,18 @@ export default function TestVideo() {
   };
 
   const handleStartRecording = async () => {
-    if (!roomName) return;
+    if (!roomName || !callObject) return;
     
     try {
       setError("");
+      
+      // Check if we're joined to the call
+      const meetingState = callObject.meetingState();
+      if (meetingState !== 'joined-meeting') {
+        setError("Please wait for the video to load before starting recording");
+        return;
+      }
+      
       const result = await startRecordingMutation.mutateAsync({ roomName });
       setRecordingId(result.recordingId);
       setIsRecording(true);
@@ -161,6 +169,13 @@ export default function TestVideo() {
                   <p className="text-sm font-medium text-slate-700">Room URL:</p>
                   <p className="text-xs text-slate-600 break-all">{roomUrl}</p>
                 </div>
+                
+                <Alert>
+                  <AlertDescription>
+                    <strong>Tip:</strong> Wait for your video to appear below, then click "Start Recording". 
+                    Recording requires at least one participant in the call.
+                  </AlertDescription>
+                </Alert>
 
                 <div className="flex gap-2">
                   {!isRecording && !recordingId && (
