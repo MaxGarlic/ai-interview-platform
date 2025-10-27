@@ -97,7 +97,11 @@ export default function TestVideo() {
       
       console.log('Calling startRecording API...');
       const result = await startRecordingMutation.mutateAsync({ roomName });
-      console.log('Recording started successfully:', result);
+      console.log('=== RECORDING API RESPONSE ===');
+      console.log('Full result:', JSON.stringify(result, null, 2));
+      console.log('recordingId field:', result.recordingId);
+      console.log('All keys:', Object.keys(result));
+      console.log('============================');
       
       setRecordingId(result.recordingId);
       setRecordingState("recording");
