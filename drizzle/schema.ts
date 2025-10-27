@@ -72,12 +72,30 @@ export const interviews = mysqlTable("interviews", {
   requireNameConfirmation: mysqlEnum("requireNameConfirmation", ["yes", "no"]).default("no").notNull(),
   expectedDuration: int("expectedDuration").default(30).notNull(), // minutes
   expirationDate: timestamp("expirationDate"),
-  status: mysqlEnum("status", ["scheduled", "in_progress", "completed", "expired", "failed"]).default("scheduled").notNull(),
+  status: mysqlEnum("status", [
+    "designed",
+    "sent", 
+    "scheduled",
+    "started",
+    "in_progress",
+    "following_up",
+    "short_interview",
+    "request_long_interview",
+    "long_interview",
+    "completed",
+    "send_to_tacklebox",
+    "sent_to_tacklebox",
+    "expired",
+    "failed"
+  ]).default("designed").notNull(),
   uniqueLink: varchar("uniqueLink", { length: 128 }).notNull().unique(),
   dailyRoomUrl: text("dailyRoomUrl"),
   dailyRoomName: varchar("dailyRoomName", { length: 255 }),
   startedAt: timestamp("startedAt"),
   completedAt: timestamp("completedAt"),
+  released: mysqlEnum("released", ["yes", "no"]).default("no").notNull(),
+  releasedAt: timestamp("releasedAt"),
+  releasedBy: int("releasedBy"), // User ID who released it
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 

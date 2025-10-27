@@ -121,11 +121,27 @@ export async function getInterviewsByUser(userId: number) {
   return await db.select().from(interviews).where(eq(interviews.createdBy, userId)).orderBy(desc(interviews.createdAt));
 }
 
-export async function updateInterviewStatus(id: string, status: "scheduled" | "in_progress" | "completed" | "expired" | "failed") {
+export async function updateInterviewStatus(id: string, status: "designed" | "sent" | "scheduled" | "started" | "in_progress" | "following_up" | "short_interview" | "request_long_interview" | "long_interview" | "completed" | "send_to_tacklebox" | "sent_to_tacklebox" | "expired" | "failed") {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
   await db.update(interviews).set({ status }).where(eq(interviews.id, id));
+}
+
+export async function releaseInterview(id: string, released: "yes" | "no", userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const updateData: any = { released };
+  if (released === "yes") {
+    updateData.releasedAt = new Date();
+    updateData.releasedBy = userId;
+  } else {
+    updateData.releasedAt = null;
+    updateData.releasedBy = null;
+  }
+  
+  await db.update(interviews).set(updateData).where(eq(interviews.id, id));
 }
 
 export async function updateInterviewDailyRoom(id: string, roomUrl: string, roomName: string) {

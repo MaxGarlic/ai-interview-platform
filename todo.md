@@ -310,3 +310,33 @@
 - [x] Verified interviews now appear in reverse chronological order
 - [x] Latest interviews now show at the top of the dashboard
 
+
+
+
+## Enhanced Interview Management Dashboard (NEW REQUEST)
+- [x] Add "View Recording" button to completed interviews in admin dashboard
+- [x] Create interview detail modal showing:
+  - [x] Video player for completed recordings
+  - [x] Download recording button
+  - [x] Recording date and timestamp
+  - [x] Recording duration and file size
+  - [x] Recording status (processing/ready/failed)
+- [x] Add release/approval workflow:
+  - [x] "Release" checkbox for admins to approve recordings
+  - [x] Track release status in database (released, releasedAt, releasedBy)
+  - [x] Show release checkbox in dashboard
+- [x] Expand interview status options:
+  - [x] "designed" - Interview created/designed
+  - [x] "sent" - Invitation sent to interviewee
+  - [x] "started" - Interviewee started the interview
+  - [x] "following_up" - Admin following up with interviewee
+  - [x] "short_interview" - Short/initial interview completed
+  - [x] "request_long_interview" - Requesting deep-dive interview
+  - [x] "long_interview" - Deep-dive interview completed
+  - [x] "send_to_tacklebox" - Ready to send to Tacklebox
+  - [x] "sent_to_tacklebox" - Sent to Tacklebox
+- [x] Update database schema to support new statuses and release tracking
+- [x] Add status dropdown selector in admin dashboard for each interview
+- [x] Color-code different statuses for easy visual identification
+- [ ] Add status change history/audit log (future enhancement)
+

@@ -182,10 +182,35 @@ export const appRouter = router({
     updateStatus: protectedProcedure
       .input(z.object({
         id: z.string(),
-        status: z.enum(['scheduled', 'in_progress', 'completed', 'expired', 'failed']),
+        status: z.enum([
+          'designed',
+          'sent',
+          'scheduled',
+          'started',
+          'in_progress',
+          'following_up',
+          'short_interview',
+          'request_long_interview',
+          'long_interview',
+          'completed',
+          'send_to_tacklebox',
+          'sent_to_tacklebox',
+          'expired',
+          'failed'
+        ]),
       }))
       .mutation(async ({ input }) => {
         await db.updateInterviewStatus(input.id, input.status);
+        return { success: true };
+      }),
+    
+    releaseInterview: protectedProcedure
+      .input(z.object({
+        id: z.string(),
+        released: z.enum(['yes', 'no']),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        await db.releaseInterview(input.id, input.released, ctx.user.id);
         return { success: true };
       }),
     

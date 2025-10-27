@@ -36,6 +36,13 @@
       "when": 1761556584648,
       "tag": "0004_sweet_may_parker",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1761585918461,
+      "tag": "0005_sticky_vin_gonzales",
+      "breakpoints": true
     }
   ]
 }
