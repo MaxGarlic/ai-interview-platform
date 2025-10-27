@@ -41,6 +41,23 @@ export default function TestVideo() {
         showFullscreenButton: true,
       });
 
+      // Listen for recording-started event to capture recording ID
+      newCallObject.on('recording-started', (event: any) => {
+        console.log('=== RECORDING-STARTED EVENT ===');
+        console.log('Event:', event);
+        if (event.recordingId) {
+          console.log('Captured recording ID:', event.recordingId);
+          setRecordingId(event.recordingId);
+        }
+      });
+
+      // Listen for recording-stopped event
+      newCallObject.on('recording-stopped', (event: any) => {
+        console.log('=== RECORDING-STOPPED EVENT ===');
+        console.log('Event:', event);
+        setRecordingState('stopped');
+      });
+
       newCallObject.join({ url: roomUrl }).catch((err) => {
         console.error('Failed to join room:', err);
         setError(`Failed to join room: ${err.message}`);
@@ -99,11 +116,10 @@ export default function TestVideo() {
       const result = await startRecordingMutation.mutateAsync({ roomName });
       console.log('=== RECORDING API RESPONSE ===');
       console.log('Full result:', JSON.stringify(result, null, 2));
-      console.log('recordingId field:', result.recordingId);
-      console.log('All keys:', Object.keys(result));
+      console.log('Note: Recording ID will be captured from recording-started event');
       console.log('============================');
       
-      setRecordingId(result.recordingId);
+      // Don't set recordingId here - it will be set by the recording-started event listener
       setRecordingState("recording");
     } catch (err: any) {
       console.error('Start recording error:', err);

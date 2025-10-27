@@ -84,3 +84,7 @@
 
 - [ ] Fix recordingId not being captured from start recording API response
 
+
+- [x] Fix Daily.co recording ID by listening to 'recording-started' client event
+- [x] Add event listener for recording-started event to capture recordingId from Daily.co
+
