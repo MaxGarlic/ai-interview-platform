@@ -35,6 +35,7 @@ export default function InterviewLanding() {
   const createRoomMutation = trpc.daily.createRoom.useMutation();
   const updateStatusMutation = trpc.interview.updateStatus.useMutation();
   const startRecordingMutation = trpc.daily.startRecording.useMutation();
+  const stopRecordingMutation = trpc.daily.stopRecording.useMutation();
   
   const interviewQuery = trpc.interview.getByLink.useQuery(
     { uniqueLink: linkId },
@@ -251,6 +252,36 @@ export default function InterviewLanding() {
       callObject.on('recording-stopped', (event: any) => {
         console.log('Recording stopped:', event);
         setIsRecording(false);
+      });
+      
+      // Listen for user leaving the call
+      callObject.on('left-meeting', async (event: any) => {
+        console.log('User left meeting:', event);
+        
+        try {
+          // Stop recording if still recording
+          if (isRecording && roomName) {
+            await stopRecordingMutation.mutateAsync({ roomName });
+          }
+          
+          // Update interview status to completed
+          if (interview?.id) {
+            await updateStatusMutation.mutateAsync({
+              id: interview.id,
+              status: 'completed',
+            });
+          }
+          
+          // Destroy the call object
+          callObject.destroy();
+          
+          // Show completion message
+          setStep('error'); // Reusing error step for completion message
+          setError('Interview completed! Thank you for your time.');
+          
+        } catch (err: any) {
+          console.error('Error completing interview:', err);
+        }
       });
       
       // Start recording

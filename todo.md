@@ -245,3 +245,12 @@
 - [ ] Update interview status to completed
 - [ ] Store recording URL in database
 
+
+
+## Interview Completion Flow (NEW BUG FIX)
+- [x] Listen for "left-meeting" event from Daily.co
+- [x] Stop recording when user leaves
+- [x] Update interview status to "completed" automatically
+- [ ] Save recording URL and metadata to database (TODO: add recording table)
+- [x] Clean up Daily.co call object after interview ends
+
