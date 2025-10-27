@@ -12,7 +12,7 @@ export default function InterviewLanding() {
   const [, params] = useRoute("/interview/:linkId");
   const linkId = params?.linkId || "";
   
-  const [step, setStep] = useState<'loading' | 'welcome' | 'name-confirm' | 'setup' | 'countdown' | 'error'>('loading');
+  const [step, setStep] = useState<'loading' | 'welcome' | 'name-confirm' | 'setup' | 'countdown' | 'interview' | 'error'>('loading');
   const [confirmedName, setConfirmedName] = useState("");
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(true);
@@ -25,8 +25,16 @@ export default function InterviewLanding() {
   });
   const [selectedCamera, setSelectedCamera] = useState<string>("");
   const [selectedMicrophone, setSelectedMicrophone] = useState<string>("");
+  const [dailyRoomUrl, setDailyRoomUrl] = useState<string | null>(null);
+  const [recordingId, setRecordingId] = useState<string | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
+  const callObjectRef = useRef<any>(null);
+  
+  const createRoomMutation = trpc.daily.createRoom.useMutation();
+  const updateStatusMutation = trpc.interview.updateStatus.useMutation();
+  const startRecordingMutation = trpc.daily.startRecording.useMutation();
   
   const interviewQuery = trpc.interview.getByLink.useQuery(
     { uniqueLink: linkId },
@@ -184,13 +192,76 @@ export default function InterviewLanding() {
       setCountdown(prev => {
         if (prev <= 1) {
           clearInterval(interval);
-          // TODO: Navigate to actual interview page
-          alert("Interview would start here! (Not implemented in POC)");
+          startInterview();
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
+  };
+
+  // Start interview with Daily.co
+  const startInterview = async () => {
+    try {
+      console.log("Starting interview...");
+      setStep('interview');
+      
+      // Create Daily.co room
+      const roomData = await createRoomMutation.mutateAsync({ interviewId: interview?.id || '' });
+      const roomUrl = roomData.roomUrl;
+      const roomName = roomData.roomName;
+      
+      console.log("Room created:", roomUrl);
+      setDailyRoomUrl(roomUrl);
+      
+      // Update interview status to in_progress
+      if (interview?.id) {
+        await updateStatusMutation.mutateAsync({
+          id: interview.id,
+          status: 'in_progress',
+        });
+      }
+      
+      // Import and initialize Daily
+      const DailyIframe = (await import('@daily-co/daily-js')).default;
+      const callObject = DailyIframe.createFrame({
+        showLeaveButton: true,
+        iframeStyle: {
+          position: 'fixed',
+          top: '0',
+          left: '0',
+          width: '100%',
+          height: '100%',
+          border: '0',
+        },
+      });
+      
+      callObjectRef.current = callObject;
+      
+      // Join the room
+      await callObject.join({ url: roomUrl });
+      
+      // Listen for recording events
+      callObject.on('recording-started', (event: any) => {
+        console.log('Recording started:', event);
+        setRecordingId(event.recordingId);
+        setIsRecording(true);
+      });
+      
+      callObject.on('recording-stopped', (event: any) => {
+        console.log('Recording stopped:', event);
+        setIsRecording(false);
+      });
+      
+      // Start recording
+      const recordingResult = await startRecordingMutation.mutateAsync({ roomName });
+      console.log('Recording started:', recordingResult);
+      
+    } catch (err: any) {
+      console.error("Failed to start interview:", err);
+      setError(`Failed to start interview: ${err.message}`);
+      setStep('error');
+    }
   };
 
   if (step === 'loading') {

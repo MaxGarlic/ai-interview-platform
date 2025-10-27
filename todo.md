@@ -223,3 +223,25 @@
 - [ ] Show incomplete badge on interview list (optional)
 - [x] Quick create tRPC procedure implemented
 
+
+
+## Bugs to Fix
+- [ ] Interview countdown completes but shows "Interview not set up" error
+- [ ] Check InterviewLanding.tsx validation logic for quick-created interviews
+- [ ] Ensure quick-created interviews can proceed to interview without all fields
+
+
+
+
+## Interview Recording Implementation (NEW REQUEST)
+- [x] Create Daily.co room when countdown finishes
+- [x] Join interviewee to Daily.co room
+- [x] Start recording automatically when interview begins
+- [x] Show recording interface with video feed (Daily.co iframe)
+- [ ] Add recording controls (pause, stop) - using Daily.co built-in controls
+- [x] Save recording ID to state (captured via event)
+- [x] Update interview status to in_progress
+- [ ] End interview and stop recording (TODO: add end button)
+- [ ] Update interview status to completed
+- [ ] Store recording URL in database
+
