@@ -204,3 +204,10 @@
 - [ ] Display new fields in interview detail view
 - [ ] Update business dashboard to show new information
 
+
+
+## Bugs to Fix
+- [x] Video feed not showing up on interview landing page
+- [x] Debug camera/microphone permissions flow - improved error handling
+- [x] Check Daily.co integration on interview page - added device detection
+

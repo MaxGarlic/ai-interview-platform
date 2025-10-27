@@ -59,25 +59,68 @@ export default function InterviewLanding() {
   // Request media permissions and enumerate devices
   const requestPermissions = async () => {
     try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
-      });
-      setStream(mediaStream);
-      
-      // Enumerate devices
+      // Check if mediaDevices is supported
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setError('Your browser does not support camera/microphone access. Please use a modern browser like Chrome, Firefox, or Safari.');
+        setStep('error');
+        return;
+      }
+
+      // First, enumerate devices to check what's available
       const deviceList = await navigator.mediaDevices.enumerateDevices();
       const cameras = deviceList.filter(d => d.kind === 'videoinput');
       const microphones = deviceList.filter(d => d.kind === 'audioinput');
+      
+      console.log('Available devices:', { cameras: cameras.length, microphones: microphones.length });
+      
+      // Determine what to request based on interview settings and available devices
+      const isAudioOnly = interview?.audioOnly === 'yes';
+      const hasCamera = cameras.length > 0;
+      const hasMicrophone = microphones.length > 0;
+      
+      if (!hasMicrophone) {
+        setError('No microphone detected. Please connect a microphone to participate in this interview.');
+        setStep('error');
+        return;
+      }
+      
+      // Request appropriate permissions
+      const constraints: MediaStreamConstraints = {
+        audio: true,
+        video: !isAudioOnly && hasCamera,
+      };
+      
+      console.log('Requesting permissions with constraints:', constraints);
+      
+      const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+      setStream(mediaStream);
       
       setDevices({ cameras, microphones });
       
       if (cameras.length > 0) setSelectedCamera(cameras[0].deviceId);
       if (microphones.length > 0) setSelectedMicrophone(microphones[0].deviceId);
       
+      // If no camera but video was requested, disable video
+      if (!hasCamera) {
+        setVideoEnabled(false);
+      }
+      
       setStep('setup');
     } catch (err: any) {
-      setError(`Camera/microphone access denied: ${err.message}`);
+      console.error('Permission error:', err);
+      let errorMessage = 'Camera/microphone access denied';
+      
+      if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+        errorMessage = 'No camera or microphone found. Please connect a device and try again.';
+      } else if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+        errorMessage = 'Camera/microphone access denied. Please allow access in your browser settings and refresh the page.';
+      } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+        errorMessage = 'Camera/microphone is already in use by another application. Please close other apps and try again.';
+      } else {
+        errorMessage = `Unable to access camera/microphone: ${err.message}`;
+      }
+      
+      setError(errorMessage);
       setStep('error');
     }
   };
