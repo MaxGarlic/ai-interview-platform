@@ -254,3 +254,14 @@
 - [ ] Save recording URL and metadata to database (TODO: add recording table)
 - [x] Clean up Daily.co call object after interview ends
 
+
+
+
+## Admin Dashboard Button Testing (NEW)
+- [x] Test all buttons on admin dashboard page
+- [x] Replace "View Details" with "Copy Link" and "Open" buttons
+- [x] Verify interview link generation works correctly
+- [x] Fix interview landing page to load quick-created interviews
+- [x] Ensure database queries properly fetch interviews by uniqueLink
+- [x] Add toast notification when copying interview link
+

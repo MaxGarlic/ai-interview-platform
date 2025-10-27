@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Video, Clock, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { Plus, Video, Clock, CheckCircle2, XCircle, Loader2, Copy, ExternalLink } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { toast } from "sonner";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -150,9 +151,29 @@ export default function AdminDashboard() {
                       <span className={getStatusBadge(interview.status)}>
                         {interview.status.replace('_', ' ')}
                       </span>
-                      <Button variant="outline" size="sm">
-                        View Details
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="gap-2"
+                        onClick={() => {
+                          const interviewUrl = `${window.location.origin}/interview/${interview.uniqueLink}`;
+                          navigator.clipboard.writeText(interviewUrl);
+                          toast.success('Interview link copied to clipboard!');
+                        }}
+                      >
+                        <Copy className="h-4 w-4" />
+                        Copy Link
                       </Button>
+                      <Link href={`/interview/${interview.uniqueLink}`} target="_blank">
+                        <Button 
+                          variant="default" 
+                          size="sm"
+                          className="gap-2"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          Open
+                        </Button>
+                      </Link>
                     </div>
                   </div>
                 ))}
