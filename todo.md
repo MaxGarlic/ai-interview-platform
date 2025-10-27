@@ -88,3 +88,12 @@
 - [x] Fix Daily.co recording ID by listening to 'recording-started' client event
 - [x] Add event listener for recording-started event to capture recordingId from Daily.co
 
+
+
+## Recording Verification
+- [ ] Test if stopped recording is accessible via Daily.co API
+- [ ] Verify recording download link works
+- [ ] Check video quality (1080p)
+- [ ] Test playback in browser
+- [ ] Test playback in VLC
+

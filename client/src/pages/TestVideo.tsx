@@ -153,6 +153,10 @@ export default function TestVideo() {
       console.log('Stop recording successful');
       
       setRecordingState("stopped");
+      
+      // Note: Recording info will be checked manually via console
+      console.log('Recording stopped. Recording ID:', recordingId);
+      console.log('To check recording status, use the Daily.co dashboard or wait for webhook');
     } catch (err: any) {
       console.error('Stop recording error:', err);
       setError(err.message || "Failed to stop recording");
@@ -294,6 +298,35 @@ export default function TestVideo() {
             <div ref={videoRef} className="w-full" />
           </CardContent>
         </Card>
+
+        {/* Recording Info */}
+        {recordingState === "stopped" && recordingId && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Recording Information</CardTitle>
+              <CardDescription>Your recording has been stopped</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Recording ID:</p>
+                <code className="block p-2 bg-slate-100 rounded text-xs break-all">
+                  {recordingId}
+                </code>
+              </div>
+              <Alert>
+                <AlertDescription>
+                  <strong>Next Steps:</strong>
+                  <ol className="list-decimal list-inside mt-2 space-y-1 text-sm">
+                    <li>Daily.co is processing your recording</li>
+                    <li>Check the console for recording status logs</li>
+                    <li>Visit your Daily.co dashboard to view/download the recording</li>
+                    <li>Recording will be available in a few minutes</li>
+                  </ol>
+                </AlertDescription>
+              </Alert>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Success Criteria */}
         <Card>
