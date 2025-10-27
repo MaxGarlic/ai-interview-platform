@@ -9,6 +9,7 @@ import TestVideo from "./pages/TestVideo";
 import AdminDashboard from "./pages/AdminDashboard";
 import CreateInterview from "./pages/CreateInterview";
 import InterviewLanding from "./pages/InterviewLanding";
+import BusinessDashboard from "./pages/BusinessDashboard";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/test-video" component={TestVideo} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route path="/admin/create-interview" component={CreateInterview} />
+      <Route path="/business/dashboard" component={BusinessDashboard} />
       <Route path="/interview/:linkId" component={InterviewLanding} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}

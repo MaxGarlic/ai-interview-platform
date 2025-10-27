@@ -97,3 +97,39 @@
 - [ ] Test playback in browser
 - [ ] Test playback in VLC
 
+
+
+
+## New Feature Requests - Business User Dashboard
+
+### Interview Types
+- [x] Add interview type field to database (initial, deep-dive)
+- [x] Add audio-only interview support
+- [x] Update interview creation form with interview type selection
+- [x] Add audio-only recording format option to creation form
+- [x] Update interview schema to support audio-only flag
+
+### Business User Dashboard (New)
+- [x] Create business user role (separate from admin)
+- [x] Create business user dashboard page (`/business/dashboard`)
+- [x] Display user name in dashboard
+- [x] Show interview statistics:
+  - [x] Total Interviews
+  - [x] Interviews Requested
+  - [x] Interviews In Progress
+  - [x] Interviews Completed
+- [x] Interview list with grouping:
+  - [x] Group by type (initial, deep-dive)
+  - [x] Show audio-only indicator
+  - [x] Show status badges
+- [x] All interviews list view
+- [ ] Interview detail view for business users
+- [ ] Add filtering capabilities
+- [ ] Different permissions: Admin (creates interviews) vs Business User (views results)
+
+### Database Schema Updates
+- [x] Add `interviewType` field (initial, deep-dive)
+- [x] Add `audioOnly` boolean field
+- [x] Add `business` role to users table
+- [ ] Update interview status tracking
+

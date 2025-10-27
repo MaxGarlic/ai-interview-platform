@@ -71,6 +71,8 @@ export const appRouter = router({
         companyName: z.string(),
         businessType: z.enum(['b2b', 'b2c']),
         industry: z.string(),
+        interviewType: z.enum(['initial', 'deep-dive']).default('initial'),
+        audioOnly: z.enum(['yes', 'no']).default('no'),
         goals: z.array(z.string()).optional(),
         customQuestions: z.array(z.object({
           id: z.string(),

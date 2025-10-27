@@ -9,7 +9,7 @@ export const users = mysqlTable("users", {
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "admin", "business"]).default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -29,6 +29,8 @@ export const interviews = mysqlTable("interviews", {
   companyName: text("companyName").notNull(),
   businessType: mysqlEnum("businessType", ["b2b", "b2c"]).notNull(),
   industry: varchar("industry", { length: 100 }).notNull(),
+  interviewType: mysqlEnum("interviewType", ["initial", "deep-dive"]).default("initial").notNull(),
+  audioOnly: mysqlEnum("audioOnly", ["yes", "no"]).default("no").notNull(),
   goals: json("goals").$type<string[]>(), // Array of 1-3 interview goals
   customQuestions: json("customQuestions").$type<{ id: string; text: string; order: number }[]>(), // Array of custom question objects
   allowVideoDisable: mysqlEnum("allowVideoDisable", ["yes", "no"]).default("no").notNull(),

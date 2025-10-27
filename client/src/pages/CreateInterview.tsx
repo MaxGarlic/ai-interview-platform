@@ -19,6 +19,8 @@ export default function CreateInterview() {
   const [industry, setIndustry] = useState("");
   const [goals, setGoals] = useState<string[]>([""]);
   const [customQuestions, setCustomQuestions] = useState<{ id: string; text: string; order: number }[]>([]);
+  const [interviewType, setInterviewType] = useState<'initial' | 'deep-dive'>('initial');
+  const [audioOnly, setAudioOnly] = useState<'yes' | 'no'>('no');
   const [allowVideoDisable, setAllowVideoDisable] = useState<'yes' | 'no'>('no');
   const [requireNameConfirmation, setRequireNameConfirmation] = useState<'yes' | 'no'>('no');
   const [expectedDuration, setExpectedDuration] = useState(30);
@@ -89,6 +91,8 @@ export default function CreateInterview() {
       companyName,
       businessType,
       industry,
+      interviewType,
+      audioOnly,
       goals: filteredGoals.length > 0 ? filteredGoals : undefined,
       customQuestions: filteredQuestions.length > 0 ? filteredQuestions : undefined,
       allowVideoDisable,
@@ -250,6 +254,60 @@ export default function CreateInterview() {
                       className="w-4 h-4"
                     />
                     <span className="text-sm font-medium">B2C (Personal experience)</span>
+                  </label>
+                </div>
+              </div>
+              <div>
+                <Label>Interview Type *</Label>
+                <div className="flex gap-4 mt-2">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="interviewType"
+                      value="initial"
+                      checked={interviewType === 'initial'}
+                      onChange={(e) => setInterviewType(e.target.value as 'initial')}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm font-medium">Initial (First-round discovery)</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="interviewType"
+                      value="deep-dive"
+                      checked={interviewType === 'deep-dive'}
+                      onChange={(e) => setInterviewType(e.target.value as 'deep-dive')}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm font-medium">Deep-Dive (Follow-up conversation)</span>
+                  </label>
+                </div>
+              </div>
+              <div>
+                <Label>Recording Format *</Label>
+                <div className="flex gap-4 mt-2">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="audioOnly"
+                      value="no"
+                      checked={audioOnly === 'no'}
+                      onChange={(e) => setAudioOnly(e.target.value as 'no')}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm font-medium">Video + Audio (Recommended)</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="audioOnly"
+                      value="yes"
+                      checked={audioOnly === 'yes'}
+                      onChange={(e) => setAudioOnly(e.target.value as 'yes')}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm font-medium">Audio Only</span>
                   </label>
                 </div>
               </div>

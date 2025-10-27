@@ -15,6 +15,13 @@
       "when": 1761503139555,
       "tag": "0001_bent_gauntlet",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1761553371811,
+      "tag": "0002_moaning_doctor_doom",
+      "breakpoints": true
     }
   ]
 }
