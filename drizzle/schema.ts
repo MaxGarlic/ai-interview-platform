@@ -57,6 +57,10 @@ export const interviews = mysqlTable("interviews", {
   businessId: int("businessId"), // Links interview to a business
   intervieweeName: text("intervieweeName").notNull(),
   intervieweeEmail: varchar("intervieweeEmail", { length: 320 }),
+  intervieweePhone: varchar("intervieweePhone", { length: 20 }), // Cell phone number
+  intervieweeDescription: text("intervieweeDescription"), // Context about the interviewee
+  internalContact: text("internalContact"), // Internal point of contact name
+  internalContactEmail: varchar("internalContactEmail", { length: 320 }), // Internal POC email
   companyName: text("companyName").notNull(),
   businessType: mysqlEnum("businessType", ["b2b", "b2c"]).notNull(),
   industry: varchar("industry", { length: 100 }).notNull(),

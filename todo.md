@@ -177,3 +177,30 @@
 - [ ] Business owners can only access their own business dashboard
 - [ ] Update authentication to check business ownership
 
+
+
+
+## Enhanced Interview Creation (NEW REQUEST)
+
+### Database Schema Updates
+- [x] Add `intervieweePhone` field (cell phone number)
+- [x] Add `intervieweeDescription` field (context about interviewee)
+- [x] Add `internalContact` field (point of contact name)
+- [x] Add `internalContactEmail` field (point of contact email)
+- [x] Enhance `goals` field structure (already exists, verified)
+- [x] Enhance `customQuestions` field structure (already exists, verified)
+
+### Interview Creation Form Enhancements
+- [x] Add cell phone input field with validation
+- [x] Add description textarea for interviewee context
+- [x] Add internal point of contact section (name + email)
+- [x] Goals input UI (array-based, functional)
+- [x] Questions input UI (array-based with drag-and-drop, functional)
+- [x] Add form validation for all new fields
+- [x] Update form layout with organized sections
+
+### Interview Display
+- [ ] Show all new fields in interview list
+- [ ] Display new fields in interview detail view
+- [ ] Update business dashboard to show new information
+

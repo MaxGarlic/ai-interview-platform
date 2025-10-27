@@ -29,6 +29,13 @@
       "when": 1761555928390,
       "tag": "0003_slippery_sunspot",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1761556584648,
+      "tag": "0004_sweet_may_parker",
+      "breakpoints": true
     }
   ]
 }

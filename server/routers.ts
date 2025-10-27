@@ -68,6 +68,10 @@ export const appRouter = router({
       .input(z.object({
         intervieweeName: z.string(),
         intervieweeEmail: z.string().email().optional(),
+        intervieweePhone: z.string().optional(),
+        intervieweeDescription: z.string().optional(),
+        internalContact: z.string().optional(),
+        internalContactEmail: z.string().email().optional(),
         companyName: z.string(),
         businessType: z.enum(['b2b', 'b2c']),
         industry: z.string(),

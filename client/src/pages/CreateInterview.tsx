@@ -14,6 +14,10 @@ export default function CreateInterview() {
   const [, setLocation] = useLocation();
   const [intervieweeName, setIntervieweeName] = useState("");
   const [intervieweeEmail, setIntervieweeEmail] = useState("");
+  const [intervieweePhone, setIntervieweePhone] = useState("");
+  const [intervieweeDescription, setIntervieweeDescription] = useState("");
+  const [internalContact, setInternalContact] = useState("");
+  const [internalContactEmail, setInternalContactEmail] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [businessType, setBusinessType] = useState<'b2b' | 'b2c'>('b2b');
   const [industry, setIndustry] = useState("");
@@ -88,6 +92,10 @@ export default function CreateInterview() {
     await createMutation.mutateAsync({
       intervieweeName,
       intervieweeEmail: intervieweeEmail || undefined,
+      intervieweePhone: intervieweePhone || undefined,
+      intervieweeDescription: intervieweeDescription || undefined,
+      internalContact: internalContact || undefined,
+      internalContactEmail: internalContactEmail || undefined,
       companyName,
       businessType,
       industry,
@@ -146,10 +154,13 @@ export default function CreateInterview() {
                   // Reset form
                   setIntervieweeName("");
                   setIntervieweeEmail("");
+                  setIntervieweePhone("");
+                  setIntervieweeDescription("");
+                  setInternalContact("");
+                  setInternalContactEmail("");
                   setCompanyName("");
                   setGoals([""]);
-                  setCustomQuestions([]);
-                }}
+                  setCustomQuestions([]);                }}
                 className="flex-1"
               >
                 Create Another
@@ -211,6 +222,26 @@ export default function CreateInterview() {
                 />
               </div>
               <div>
+                <Label htmlFor="intervieweePhone">Cell Phone</Label>
+                <Input
+                  id="intervieweePhone"
+                  type="tel"
+                  value={intervieweePhone}
+                  onChange={(e) => setIntervieweePhone(e.target.value)}
+                  placeholder="+1 (555) 123-4567"
+                />
+              </div>
+              <div>
+                <Label htmlFor="intervieweeDescription">Description / Context</Label>
+                <Textarea
+                  id="intervieweeDescription"
+                  value={intervieweeDescription}
+                  onChange={(e) => setIntervieweeDescription(e.target.value)}
+                  placeholder="Background information about the interviewee, their role, or context for this interview..."
+                  rows={3}
+                />
+              </div>
+              <div>
                 <Label htmlFor="companyName">Company Name *</Label>
                 <Input
                   id="companyName"
@@ -218,6 +249,35 @@ export default function CreateInterview() {
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="Acme Corp"
                   required
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Internal Point of Contact */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Internal Point of Contact</CardTitle>
+              <CardDescription>Who is managing this interview internally?</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="internalContact">Contact Name</Label>
+                <Input
+                  id="internalContact"
+                  value={internalContact}
+                  onChange={(e) => setInternalContact(e.target.value)}
+                  placeholder="Jane Smith"
+                />
+              </div>
+              <div>
+                <Label htmlFor="internalContactEmail">Contact Email</Label>
+                <Input
+                  id="internalContactEmail"
+                  type="email"
+                  value={internalContactEmail}
+                  onChange={(e) => setInternalContactEmail(e.target.value)}
+                  placeholder="jane@yourcompany.com"
                 />
               </div>
             </CardContent>
