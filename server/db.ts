@@ -135,7 +135,29 @@ export async function updateInterviewDailyRoom(id: string, roomUrl: string, room
   await db.update(interviews).set({ dailyRoomUrl: roomUrl, dailyRoomName: roomName }).where(eq(interviews.id, id));
 }
 
+export async function updateInterviewRecordingInfo(interviewId: string, recordingId: string, recordingUrl?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Create recording record
+  await db.insert(recordings).values({
+    id: recordingId,
+    interviewId: interviewId,
+    recordingType: 'daily',
+    dailyRecordingId: recordingId,
+    dailyDownloadUrl: recordingUrl || null,
+    status: recordingUrl ? 'ready' : 'processing',
+  });
+}
+
 // Recording helpers
+export async function getRecordingsByInterviewId(interviewId: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.select().from(recordings).where(eq(recordings.interviewId, interviewId));
+}
+
 export async function createRecording(recording: InsertRecording) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -144,11 +166,13 @@ export async function createRecording(recording: InsertRecording) {
   return recording;
 }
 
-export async function getRecordingsByInterviewId(interviewId: string) {
+export async function updateRecordingUrl(recordingId: string, downloadUrl: string) {
   const db = await getDb();
-  if (!db) return [];
+  if (!db) throw new Error("Database not available");
   
-  return await db.select().from(recordings).where(eq(recordings.interviewId, interviewId));
+  await db.update(recordings)
+    .set({ dailyDownloadUrl: downloadUrl, status: 'ready', processedAt: new Date() })
+    .where(eq(recordings.dailyRecordingId, recordingId));
 }
 
 export async function updateRecordingStatus(id: string, status: "recording" | "processing" | "ready" | "failed") {

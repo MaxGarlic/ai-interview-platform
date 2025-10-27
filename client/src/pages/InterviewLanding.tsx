@@ -36,6 +36,7 @@ export default function InterviewLanding() {
   const updateStatusMutation = trpc.interview.updateStatus.useMutation();
   const startRecordingMutation = trpc.daily.startRecording.useMutation();
   const stopRecordingMutation = trpc.daily.stopRecording.useMutation();
+  const updateRecordingInfoMutation = trpc.interview.updateRecordingInfo.useMutation();
   
   const interviewQuery = trpc.interview.getByLink.useQuery(
     { uniqueLink: linkId },
@@ -43,6 +44,24 @@ export default function InterviewLanding() {
   );
 
   const interview = interviewQuery.data;
+  
+  const getRecordingsQuery = trpc.interview.getRecordings.useQuery(
+    { interviewId: interview?.id || '' },
+    { enabled: !!interview?.id && step === 'completed', refetchInterval: 5000 }
+  );
+  
+  const fetchRecordingUrlMutation = trpc.daily.fetchRecordingUrl.useMutation();
+  
+  // Fetch recording URL from Daily.co when recording is in processing state
+  useEffect(() => {
+    const recordings = getRecordingsQuery.data || [];
+    const recording = recordings[0];
+    
+    if (recording && recording.status === 'processing' && recording.dailyRecordingId) {
+      // Try to fetch the recording URL
+      fetchRecordingUrlMutation.mutate({ recordingId: recording.dailyRecordingId });
+    }
+  }, [getRecordingsQuery.data]);
 
   // Load interview data
   useEffect(() => {
@@ -263,6 +282,14 @@ export default function InterviewLanding() {
             await stopRecordingMutation.mutateAsync({ roomName });
           }
           
+          // Save recording info to database
+          if (interview?.id && recordingId) {
+            await updateRecordingInfoMutation.mutateAsync({
+              interviewId: interview.id,
+              recordingId: recordingId,
+            });
+          }
+          
           // Update interview status to completed
           if (interview?.id) {
             await updateStatusMutation.mutateAsync({
@@ -305,9 +332,13 @@ export default function InterviewLanding() {
   }
 
   if (step === 'completed') {
+    const recordings = getRecordingsQuery.data || [];
+    const recording = recordings[0];
+    const hasRecording = recording && recording.dailyDownloadUrl;
+    
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center p-8">
-        <Card className="max-w-md w-full">
+        <Card className="max-w-2xl w-full">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
               <CheckCircle2 className="h-8 w-8 text-green-600" />
@@ -323,6 +354,40 @@ export default function InterviewLanding() {
                 Your interview has been successfully recorded and submitted.
               </p>
             </div>
+            
+            {/* Recording Player */}
+            {hasRecording ? (
+              <div className="space-y-3">
+                <h3 className="font-semibold text-slate-900 text-center">Your Recording</h3>
+                <div className="bg-slate-900 rounded-lg overflow-hidden">
+                  <video 
+                    controls 
+                    className="w-full"
+                    src={recording.dailyDownloadUrl || ''}
+                  >
+                    Your browser does not support the video tag.
+                  </video>
+                </div>
+                <div className="flex justify-center">
+                  <a 
+                    href={recording.dailyDownloadUrl || ''} 
+                    download={`interview-${interview?.intervieweeName}-${new Date().toISOString()}.mp4`}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+                  >
+                    <Video className="h-4 w-4" />
+                    Download Recording
+                  </a>
+                </div>
+              </div>
+            ) : recording && recording.status === 'processing' ? (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-center justify-center gap-2 text-blue-800">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <p className="text-sm">Your recording is being processed. This may take a few minutes...</p>
+                </div>
+              </div>
+            ) : null}
+            
             <div className="text-center text-sm text-slate-600">
               <p>Interview created on {interview?.createdAt ? new Date(interview.createdAt).toLocaleDateString('en-US', { 
                 year: 'numeric', 

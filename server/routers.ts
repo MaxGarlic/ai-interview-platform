@@ -60,6 +60,30 @@ export const appRouter = router({
         const recording = await getRecording(input.recordingId);
         return recording;
       }),
+    
+    fetchRecordingUrl: protectedProcedure
+      .input(z.object({ recordingId: z.string() }))
+      .mutation(async ({ input }) => {
+        try {
+          const recording = await getRecording(input.recordingId);
+          // Daily.co provides download_link in the recording object
+          const downloadUrl = (recording as any).download_link || null;
+          
+          // Update database with download URL if available
+          if (downloadUrl) {
+            await db.updateRecordingUrl(input.recordingId, downloadUrl);
+          }
+          
+          return { 
+            success: true, 
+            downloadUrl,
+            status: recording.status 
+          };
+        } catch (error: any) {
+          console.error('Failed to fetch recording URL:', error);
+          return { success: false, error: error.message };
+        }
+      }),
   }),
 
   // Interview management
@@ -163,6 +187,23 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         await db.updateInterviewStatus(input.id, input.status);
         return { success: true };
+      }),
+    
+    updateRecordingInfo: protectedProcedure
+      .input(z.object({
+        interviewId: z.string(),
+        recordingId: z.string(),
+        recordingUrl: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateInterviewRecordingInfo(input.interviewId, input.recordingId, input.recordingUrl);
+        return { success: true };
+      }),
+    
+    getRecordings: protectedProcedure
+      .input(z.object({ interviewId: z.string() }))
+      .query(async ({ input }) => {
+        return await db.getRecordingsByInterviewId(input.interviewId);
       }),
   }),
 

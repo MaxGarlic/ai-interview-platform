@@ -275,3 +275,17 @@
 - [x] Show completion date
 - [x] Use green theme for success state instead of red error theme
 
+
+
+
+## Recording Playback and Download (NEW REQUEST)
+- [x] Fetch recording URL from Daily.co after interview completes
+- [x] Store recording URL in database (recordings table)
+- [x] Add video player to interview completion page
+- [x] Add download button for completed recordings
+- [x] Handle recording processing delay (Daily.co takes time to process)
+- [x] Show loading state while recording is being processed
+- [x] Add auto-refresh to check recording status every 5 seconds
+- [x] Save recording ID when interview completes
+- [x] Create tRPC endpoints for recording management
+
