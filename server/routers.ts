@@ -38,9 +38,12 @@ export const appRouter = router({
       .input(z.object({ roomName: z.string() }))
       .mutation(async ({ input }) => {
         const recording = await startRecording(input.roomName);
+        // Daily.co returns recording_id (not id) when starting a recording
+        const recordingId = recording.recording_id || recording.id || '';
+        console.log('[tRPC] Start recording result:', { recordingId, fullResponse: recording });
         return {
-          recordingId: recording.id,
-          status: recording.status,
+          recordingId,
+          status: recording.status || 'started',
         };
       }),
     

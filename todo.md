@@ -81,3 +81,6 @@
 
 - [x] Rebuild stop recording button from scratch with proper event handling
 
+
+- [ ] Fix recordingId not being captured from start recording API response
+

@@ -18,13 +18,16 @@ export interface DailyRoom {
 }
 
 export interface DailyRecording {
-  id: string;
-  room_name: string;
-  start_ts: number;
-  status: string;
-  max_participants: number;
-  duration: number;
+  recording_id?: string; // ID returned when recording starts
+  id?: string; // Alternative field name
+  room_name?: string;
+  start_ts?: number;
+  status?: string;
+  max_participants?: number;
+  duration?: number;
   share_token?: string;
+  instance_id?: string;
+  layout?: any;
 }
 
 /**
@@ -78,7 +81,9 @@ export async function startRecording(roomName: string): Promise<DailyRecording> 
     throw new Error(`Failed to start recording: ${error}`);
   }
 
-  return await response.json();
+  const result = await response.json();
+  console.log('[Daily.co] Start recording response:', JSON.stringify(result, null, 2));
+  return result;
 }
 
 /**
