@@ -300,3 +300,13 @@
 - [x] Enabled Daily.co UI controls (showLeaveButton, showFullscreenButton, etc.)
 - [x] Fixed z-index to ensure custom controls appear above iframe
 
+
+
+
+## BUG: Latest Completed Interviews Not Showing in Dashboard (NEW)
+- [x] Check admin dashboard query sorting (should show newest first)
+- [x] Fixed query to sort by createdAt DESC
+- [x] Added desc import from drizzle-orm
+- [x] Verified interviews now appear in reverse chronological order
+- [x] Latest interviews now show at the top of the dashboard
+

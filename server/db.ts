@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, businesses, InsertBusiness, interviews, recordings, interviewResponses, interviewAccessLogs, InsertInterview, InsertRecording, InsertInterviewResponse, InsertInterviewAccessLog } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -118,7 +118,7 @@ export async function getInterviewsByUser(userId: number) {
   const db = await getDb();
   if (!db) return [];
   
-  return await db.select().from(interviews).where(eq(interviews.createdBy, userId));
+  return await db.select().from(interviews).where(eq(interviews.createdBy, userId)).orderBy(desc(interviews.createdAt));
 }
 
 export async function updateInterviewStatus(id: string, status: "scheduled" | "in_progress" | "completed" | "expired" | "failed") {
