@@ -69,6 +69,11 @@ export default function Home() {
                     Admin Dashboard
                   </Button>
                 </Link>
+                <Link href="/business/dashboard">
+                  <Button size="lg" variant="outline">
+                    Business Dashboard
+                  </Button>
+                </Link>
               </div>
             </div>
           ) : (
