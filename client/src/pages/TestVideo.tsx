@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Video, StopCircle, Play, Download, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2, Video, StopCircle, Play, AlertCircle } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import DailyIframe, { DailyCall } from "@daily-co/daily-js";
 
@@ -11,28 +11,25 @@ import DailyIframe, { DailyCall } from "@daily-co/daily-js";
  * Milestone 1: Prove Daily.co video recording works perfectly
  */
 export default function TestVideo() {
+  // State management
   const [callObject, setCallObject] = useState<DailyCall | null>(null);
   const [roomUrl, setRoomUrl] = useState<string>("");
   const [roomName, setRoomName] = useState<string>("");
   const [recordingId, setRecordingId] = useState<string>("");
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingStatus, setRecordingStatus] = useState<string>("");
+  const [recordingState, setRecordingState] = useState<"idle" | "recording" | "stopping" | "stopped">("idle");
   const [error, setError] = useState<string>("");
-  const [downloadUrl, setDownloadUrl] = useState<string>("");
   
   const videoRef = useRef<HTMLDivElement>(null);
 
+  // tRPC mutations and queries
   const createRoom = trpc.daily.createRoom.useMutation();
   const startRecordingMutation = trpc.daily.startRecording.useMutation();
   const stopRecordingMutation = trpc.daily.stopRecording.useMutation();
-  const getRecordingQuery = trpc.daily.getRecording.useQuery(
-    { recordingId },
-    { enabled: !!recordingId, refetchInterval: 3000 }
-  );
 
   // Initialize Daily call when room is created
   useEffect(() => {
     if (roomUrl && videoRef.current && !callObject) {
+      console.log('Initializing Daily.co iframe...');
       const newCallObject = DailyIframe.createFrame(videoRef.current, {
         iframeStyle: {
           width: "100%",
@@ -45,6 +42,7 @@ export default function TestVideo() {
       });
 
       newCallObject.join({ url: roomUrl }).catch((err) => {
+        console.error('Failed to join room:', err);
         setError(`Failed to join room: ${err.message}`);
       });
 
@@ -58,66 +56,89 @@ export default function TestVideo() {
     };
   }, [roomUrl]);
 
+  // Create room handler
   const handleCreateRoom = async () => {
     try {
       setError("");
+      console.log('Creating room...');
       const testInterviewId = `test-${Date.now()}`;
       const result = await createRoom.mutateAsync({ interviewId: testInterviewId });
+      console.log('Room created:', result);
       setRoomUrl(result.roomUrl);
       setRoomName(result.roomName);
     } catch (err: any) {
+      console.error('Create room error:', err);
       setError(err.message || "Failed to create room");
     }
   };
 
+  // Start recording handler
   const handleStartRecording = async () => {
-    if (!roomName || !callObject) return;
+    console.log('=== START RECORDING CLICKED ===');
+    console.log('State:', { roomName, callObject: !!callObject, recordingState });
+    
+    if (!roomName || !callObject) {
+      console.error('Missing roomName or callObject');
+      setError('Room not ready');
+      return;
+    }
     
     try {
       setError("");
       
       // Check if we're joined to the call
       const meetingState = callObject.meetingState();
+      console.log('Meeting state:', meetingState);
+      
       if (meetingState !== 'joined-meeting') {
         setError("Please wait for the video to load before starting recording");
         return;
       }
       
+      console.log('Calling startRecording API...');
       const result = await startRecordingMutation.mutateAsync({ roomName });
+      console.log('Recording started successfully:', result);
+      
       setRecordingId(result.recordingId);
-      setIsRecording(true);
-      setRecordingStatus(result.status);
+      setRecordingState("recording");
     } catch (err: any) {
+      console.error('Start recording error:', err);
       setError(err.message || "Failed to start recording");
     }
   };
 
+  // Stop recording handler - REBUILT FROM SCRATCH
   const handleStopRecording = async () => {
-    if (!roomName || !recordingId) return;
+    console.log('=== STOP RECORDING CLICKED ===');
+    console.log('State:', { roomName, recordingId, recordingState });
+    
+    if (!roomName) {
+      console.error('No room name');
+      setError('No room name available');
+      return;
+    }
+    
+    if (!recordingId) {
+      console.error('No recording ID');
+      setError('No recording ID available');
+      return;
+    }
     
     try {
       setError("");
+      setRecordingState("stopping");
+      
+      console.log('Calling stopRecording API...');
       await stopRecordingMutation.mutateAsync({ roomName });
-      setIsRecording(false);
-      setRecordingStatus("Processing...");
+      console.log('Stop recording successful');
+      
+      setRecordingState("stopped");
     } catch (err: any) {
+      console.error('Stop recording error:', err);
       setError(err.message || "Failed to stop recording");
+      setRecordingState("recording"); // Revert state on error
     }
   };
-
-  // Update recording status
-  useEffect(() => {
-    if (getRecordingQuery.data) {
-      setRecordingStatus(getRecordingQuery.data.status);
-      
-      // If recording is finished, we can get the download link
-      if (getRecordingQuery.data.status === "finished") {
-        // In production, you'd call an endpoint to get the download link
-        // For now, just show that it's ready
-        setDownloadUrl("Recording ready for download");
-      }
-    }
-  }, [getRecordingQuery.data]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-8">
@@ -142,6 +163,7 @@ export default function TestVideo() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {/* Create Room Button */}
             {!roomUrl && (
               <Button 
                 onClick={handleCreateRoom} 
@@ -163,6 +185,7 @@ export default function TestVideo() {
               </Button>
             )}
 
+            {/* Room Info and Recording Controls */}
             {roomUrl && (
               <div className="space-y-4">
                 <div className="bg-slate-100 p-4 rounded-lg">
@@ -177,17 +200,20 @@ export default function TestVideo() {
                   </AlertDescription>
                 </Alert>
 
-                <div className="flex gap-2">
-                  {!isRecording && !recordingId && (
+                {/* Recording Control Buttons */}
+                <div className="space-y-2">
+                  {/* Start Recording Button */}
+                  {recordingState === "idle" && (
                     <Button 
                       onClick={handleStartRecording}
                       disabled={startRecordingMutation.isPending}
-                      className="flex-1"
+                      className="w-full"
+                      size="lg"
                     >
                       {startRecordingMutation.isPending ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Starting...
+                          Starting Recording...
                         </>
                       ) : (
                         <>
@@ -198,17 +224,19 @@ export default function TestVideo() {
                     </Button>
                   )}
 
-                  {isRecording && (
+                  {/* Stop Recording Button */}
+                  {(recordingState === "recording" || recordingState === "stopping") && (
                     <Button 
                       onClick={handleStopRecording}
-                      disabled={stopRecordingMutation.isPending}
+                      disabled={recordingState === "stopping"}
                       variant="destructive"
-                      className="flex-1"
+                      className="w-full"
+                      size="lg"
                     >
-                      {stopRecordingMutation.isPending ? (
+                      {recordingState === "stopping" ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Stopping...
+                          Stopping Recording...
                         </>
                       ) : (
                         <>
@@ -218,72 +246,61 @@ export default function TestVideo() {
                       )}
                     </Button>
                   )}
+
+                  {/* Recording Status */}
+                  {recordingId && (
+                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                      <div className={`w-2 h-2 rounded-full ${recordingState === "recording" ? "bg-red-500 animate-pulse" : "bg-gray-400"}`} />
+                      <span>
+                        Recording ID: {recordingId.substring(0, 8)}... 
+                        {recordingState === "recording" && " (Active)"}
+                        {recordingState === "stopped" && " (Stopped)"}
+                      </span>
+                    </div>
+                  )}
                 </div>
-
-                {recordingStatus && (
-                  <Alert>
-                    <CheckCircle2 className="h-4 w-4" />
-                    <AlertDescription>
-                      Recording Status: <strong>{recordingStatus}</strong>
-                      {recordingId && <span className="block text-xs mt-1">ID: {recordingId}</span>}
-                    </AlertDescription>
-                  </Alert>
-                )}
-
-                {downloadUrl && (
-                  <Alert>
-                    <Download className="h-4 w-4" />
-                    <AlertDescription>
-                      {downloadUrl}
-                    </AlertDescription>
-                  </Alert>
-                )}
               </div>
             )}
           </CardContent>
         </Card>
 
-        {roomUrl && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Video Preview</CardTitle>
-              <CardDescription>
-                Your camera and microphone feed
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div ref={videoRef} className="w-full" />
-            </CardContent>
-          </Card>
-        )}
+        {/* Video Preview */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Video Preview</CardTitle>
+            <CardDescription>Your camera and microphone feed</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div ref={videoRef} className="w-full" />
+          </CardContent>
+        </Card>
 
+        {/* Success Criteria */}
         <Card>
           <CardHeader>
             <CardTitle>Success Criteria</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ul className="space-y-2 text-sm text-slate-600">
-              <li className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full border-2 border-slate-300" />
-                Can record 5-minute test video with Daily.co
-              </li>
-              <li className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full border-2 border-slate-300" />
-                Video quality is 1080p
-              </li>
-              <li className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full border-2 border-slate-300" />
-                Recording URL is accessible
-              </li>
-              <li className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full border-2 border-slate-300" />
-                Video plays in browser and VLC
-              </li>
-              <li className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full border-2 border-slate-300" />
-                No black screens or audio-only issues
-              </li>
-            </ul>
+          <CardContent className="space-y-2">
+            <div className="flex items-center gap-2">
+              <input type="checkbox" disabled />
+              <span className="text-sm">Can record 5-minute test video with Daily.co</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <input type="checkbox" disabled />
+              <span className="text-sm">Video quality is 1080p</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <input type="checkbox" disabled />
+              <span className="text-sm">Recording URL is accessible</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <input type="checkbox" disabled />
+              <span className="text-sm">Video plays in browser and VLC</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <input type="checkbox" disabled />
+              <span className="text-sm">No black screens or audio-only issues</span>
+            </div>
           </CardContent>
         </Card>
       </div>

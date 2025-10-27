@@ -78,3 +78,6 @@
 - [x] Fix test page to join Daily.co room before starting recording
 - [x] Update recording flow: create room → join room → start recording
 
+
+- [x] Rebuild stop recording button from scratch with proper event handling
+
