@@ -62,12 +62,20 @@ export default function AdminDashboard() {
             <h2 className="text-3xl font-bold text-slate-900">Interview Dashboard</h2>
             <p className="text-slate-600 mt-1">Manage and monitor your AI-powered interviews</p>
           </div>
-          <Link href="/admin/create-interview">
-            <Button size="lg" className="gap-2">
-              <Plus className="h-5 w-5" />
-              Create Interview
-            </Button>
-          </Link>
+          <div className="flex gap-3">
+            <Link href="/admin/quick-create">
+              <Button size="lg" variant="outline" className="gap-2">
+                <Plus className="h-5 w-5" />
+                Quick Create
+              </Button>
+            </Link>
+            <Link href="/admin/create-interview">
+              <Button size="lg" className="gap-2">
+                <Plus className="h-5 w-5" />
+                Create Interview
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* Stats Cards */}

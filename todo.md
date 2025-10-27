@@ -211,3 +211,15 @@
 - [x] Debug camera/microphone permissions flow - improved error handling
 - [x] Check Daily.co integration on interview page - added device detection
 
+
+
+
+## Quick Interview Creation (NEW REQUEST)
+- [x] Add "Quick Create" button to admin dashboard
+- [x] Create quick interview form with only interviewee name required
+- [x] Generate interview link immediately with minimal data
+- [ ] Add "incomplete" status flag to track interviews needing more info (optional)
+- [ ] Add "Edit Interview" functionality to add details later (TODO)
+- [ ] Show incomplete badge on interview list (optional)
+- [x] Quick create tRPC procedure implemented
+

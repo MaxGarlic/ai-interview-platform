@@ -106,6 +106,38 @@ export const appRouter = router({
         };
       }),
     
+    quickCreate: protectedProcedure
+      .input(z.object({
+        intervieweeName: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { nanoid } = await import('nanoid');
+        const interviewId = nanoid(16);
+        const uniqueLink = nanoid(16);
+        
+        const interview = await db.createInterview({
+          id: interviewId,
+          createdBy: ctx.user.id,
+          intervieweeName: input.intervieweeName,
+          intervieweeEmail: "",
+          companyName: "TBD",
+          businessType: "b2c",
+          industry: "other",
+          goals: [],
+          customQuestions: [],
+          allowVideoDisable: "yes",
+          requireNameConfirmation: "no",
+          interviewType: "initial",
+          audioOnly: "no",
+          uniqueLink: uniqueLink,
+        });
+        
+        return {
+          id: interview.id,
+          uniqueLink: interview.uniqueLink,
+        };
+      }),
+    
     list: protectedProcedure
       .query(async ({ ctx }) => {
         return await db.getInterviewsByUser(ctx.user.id);
