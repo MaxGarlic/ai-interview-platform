@@ -289,3 +289,14 @@
 - [x] Save recording ID when interview completes
 - [x] Create tRPC endpoints for recording management
 
+
+
+
+## BUG: Recording Buttons Disappeared (NEW)
+- [x] Investigate why interview recording button disappeared
+- [x] Investigate why end interview recording button disappeared
+- [x] Added custom "End Interview" button overlay on Daily.co iframe
+- [x] Added recording indicator showing when recording is active
+- [x] Enabled Daily.co UI controls (showLeaveButton, showFullscreenButton, etc.)
+- [x] Fixed z-index to ensure custom controls appear above iframe
+

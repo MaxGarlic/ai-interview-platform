@@ -245,6 +245,9 @@ export default function InterviewLanding() {
       const DailyIframe = (await import('@daily-co/daily-js')).default;
       const callObject = DailyIframe.createFrame({
         showLeaveButton: true,
+        showFullscreenButton: true,
+        showLocalVideo: true,
+        showParticipantsBar: true,
         iframeStyle: {
           position: 'fixed',
           top: '0',
@@ -252,6 +255,7 @@ export default function InterviewLanding() {
           width: '100%',
           height: '100%',
           border: '0',
+          zIndex: '1000',
         },
       });
       
@@ -683,6 +687,43 @@ export default function InterviewLanding() {
           </div>
           <p className="text-2xl text-slate-600">Starting interview...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (step === 'interview') {
+    const handleEndInterview = async () => {
+      if (window.confirm('Are you sure you want to end this interview?')) {
+        const callObject = callObjectRef.current;
+        if (callObject) {
+          await callObject.leave();
+        }
+      }
+    };
+    
+    return (
+      <div className="min-h-screen relative">
+        {/* Daily.co iframe will be injected here */}
+        
+        {/* Custom End Interview Button Overlay */}
+        <div className="fixed top-4 right-4 z-[2000]">
+          <Button 
+            onClick={handleEndInterview}
+            variant="destructive"
+            size="lg"
+            className="shadow-lg"
+          >
+            End Interview
+          </Button>
+        </div>
+        
+        {/* Recording Indicator */}
+        {isRecording && (
+          <div className="fixed top-4 left-4 z-[2000] bg-red-600 text-white px-4 py-2 rounded-full flex items-center gap-2 shadow-lg">
+            <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
+            <span className="font-semibold">Recording</span>
+          </div>
+        )}
       </div>
     );
   }
