@@ -73,7 +73,12 @@ export async function startRecording(roomName: string): Promise<DailyRecording> 
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${DAILY_API_KEY}`,
     },
-    body: JSON.stringify({}), // Empty body - room name is in URL
+    body: JSON.stringify({
+      layout: {
+        preset: 'default',
+      },
+      instanceId: `recording-${Date.now()}`,
+    }),
   });
 
   if (!response.ok) {

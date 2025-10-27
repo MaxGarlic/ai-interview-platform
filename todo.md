@@ -353,3 +353,17 @@
 - [ ] Test end-to-end recording flow with real interview
 - [ ] Verify recordings appear in viewer modal
 
+
+
+
+## CRITICAL: Recording Not Processing After 3 Hours
+- [x] Check if recording is actually being started by Daily.co
+- [x] Verify recording ID is being saved to database
+- [x] Check Daily.co API for recording status - FOUND: No tracks captured
+- [x] Review Daily.co configuration and API key
+- [x] Add delay before starting recording to ensure participant media is ready
+- [x] Add participant media check before starting recording
+- [x] Update Daily.co recording configuration with layout preset
+- [ ] Test new recording flow with real interview
+- [ ] Verify recordings now have tracks and download URLs
+

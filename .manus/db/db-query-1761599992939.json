@@ -1,0 +1,19 @@
+{
+  "query": "SELECT id, interviewId, dailyRecordingId, dailyDownloadUrl, status, createdAt, processedAt FROM recordings;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user meYt4swrP63wqTM.ff73050663f0 --database Mc2wPuhxn9uXUNFtiigB7X --execute SELECT id, interviewId, dailyRecordingId, dailyDownloadUrl, status, createdAt, processedAt FROM recordings;",
+  "rows": [
+    {
+      "id": "78deb0e0-2fe2-4f18-98bb-f1d63331a557",
+      "interviewId": "95CYJ5rVZMCUaDep",
+      "dailyRecordingId": "78deb0e0-2fe2-4f18-98bb-f1d63331a557",
+      "dailyDownloadUrl": "NULL",
+      "status": "processing",
+      "createdAt": "2025-10-27 17:57:19",
+      "processedAt": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tinterviewId\tdailyRecordingId\tdailyDownloadUrl\tstatus\tcreatedAt\tprocessedAt\n78deb0e0-2fe2-4f18-98bb-f1d63331a557\t95CYJ5rVZMCUaDep\t78deb0e0-2fe2-4f18-98bb-f1d63331a557\tNULL\tprocessing\t2025-10-27 17:57:19\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 49
+}

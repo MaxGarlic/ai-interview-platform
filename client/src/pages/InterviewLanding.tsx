@@ -327,7 +327,34 @@ export default function InterviewLanding() {
         }
       });
       
+      // Wait for participant to be fully connected before starting recording
+      console.log('Waiting for participant to be fully connected...');
+      await new Promise((resolve) => {
+        const checkParticipant = () => {
+          const participants = callObject.participants();
+          const localParticipant = participants.local;
+          
+          console.log('Checking participant status:', {
+            hasVideo: localParticipant?.video,
+            hasAudio: localParticipant?.audio,
+          });
+          
+          // Check if local participant has media tracks
+          if (localParticipant && (localParticipant.video || localParticipant.audio)) {
+            console.log('Participant media ready!');
+            resolve(true);
+          } else {
+            // Retry after 500ms
+            setTimeout(checkParticipant, 500);
+          }
+        };
+        
+        // Start checking after a small delay
+        setTimeout(checkParticipant, 1000);
+      });
+      
       // Start recording
+      console.log('Starting recording...');
       const recordingResult = await startRecordingMutation.mutateAsync({ roomName });
       console.log('Recording started:', recordingResult);
       

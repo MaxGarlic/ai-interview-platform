@@ -1,0 +1,26 @@
+{
+  "query": "SELECT * FROM recordings ORDER BY createdAt DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user meYt4swrP63wqTM.ff73050663f0 --database Mc2wPuhxn9uXUNFtiigB7X --execute SELECT * FROM recordings ORDER BY createdAt DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "78deb0e0-2fe2-4f18-98bb-f1d63331a557",
+      "interviewId": "95CYJ5rVZMCUaDep",
+      "recordingType": "daily",
+      "dailyRecordingId": "78deb0e0-2fe2-4f18-98bb-f1d63331a557",
+      "dailyDownloadUrl": "NULL",
+      "s3Url": "NULL",
+      "s3Key": "NULL",
+      "duration": "NULL",
+      "fileSize": "NULL",
+      "resolution": "NULL",
+      "format": "NULL",
+      "status": "processing",
+      "createdAt": "2025-10-27 17:57:19",
+      "processedAt": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tinterviewId\trecordingType\tdailyRecordingId\tdailyDownloadUrl\ts3Url\ts3Key\tduration\tfileSize\tresolution\tformat\tstatus\tcreatedAt\tprocessedAt\n78deb0e0-2fe2-4f18-98bb-f1d63331a557\t95CYJ5rVZMCUaDep\tdaily\t78deb0e0-2fe2-4f18-98bb-f1d63331a557\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tprocessing\t2025-10-27 17:57:19\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 93
+}
