@@ -9,7 +9,8 @@ export const users = mysqlTable("users", {
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin", "business"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "admin", "business", "super_admin"]).default("user").notNull(),
+  businessId: int("businessId"), // Links user to a business
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -19,11 +20,41 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
 /**
+ * Businesses table - stores business information for multi-tenancy
+ */
+export const businesses = mysqlTable("businesses", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  ownerEmail: varchar("ownerEmail", { length: 320 }).notNull(),
+  category: mysqlEnum("category", [
+    "saas",
+    "ecommerce",
+    "healthcare",
+    "finance",
+    "education",
+    "consulting",
+    "real_estate",
+    "manufacturing",
+    "retail",
+    "other"
+  ]).notNull(),
+  status: mysqlEnum("status", ["active", "inactive", "pending"]).default("pending").notNull(),
+  invitationSent: mysqlEnum("invitationSent", ["yes", "no"]).default("no").notNull(),
+  invitationAccepted: mysqlEnum("invitationAccepted", ["yes", "no"]).default("no").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Business = typeof businesses.$inferSelect;
+export type InsertBusiness = typeof businesses.$inferInsert;
+
+/**
  * Interviews table - stores all interview configurations
  */
 export const interviews = mysqlTable("interviews", {
   id: varchar("id", { length: 64 }).primaryKey(),
   createdBy: int("createdBy").notNull(),
+  businessId: int("businessId"), // Links interview to a business
   intervieweeName: text("intervieweeName").notNull(),
   intervieweeEmail: varchar("intervieweeEmail", { length: 320 }),
   companyName: text("companyName").notNull(),

@@ -133,3 +133,47 @@
 - [x] Add `business` role to users table
 - [ ] Update interview status tracking
 
+
+
+
+## Super Admin Business Management (NEW REQUEST)
+
+### Database Schema
+- [x] Create `businesses` table (id, name, ownerEmail, category, status, createdAt)
+- [x] Add business categories enum (saas, ecommerce, healthcare, finance, etc.)
+- [x] Link users to businesses (add businessId to users table)
+- [x] Add super_admin role to users
+
+### Super Admin Dashboard
+- [x] Create super admin dashboard page (`/super-admin/dashboard`)
+- [x] List all businesses with key info (name, owner email, category, status)
+- [x] Sort businesses alphabetically by name
+- [x] Sort businesses by category
+- [x] Filter businesses by category
+- [x] Search businesses by name or email
+
+### Business Creation
+- [x] Create "Add Business" form
+- [x] Fields: business name, owner email, business category
+- [x] Validate email format
+- [ ] Send invitation email to business owner (TODO: email integration)
+- [x] Create business record in database
+
+### Business Management
+- [ ] View individual business details
+- [ ] Access business dashboard from super admin
+- [ ] Edit business information
+- [ ] Deactivate/activate businesses
+- [ ] View business statistics (total interviews, etc.)
+
+### Email Integration
+- [ ] Set up email sending for business invitations
+- [ ] Create invitation email template
+- [ ] Include login link in invitation
+- [ ] Track invitation status (sent, accepted, pending)
+
+### Access Control
+- [ ] Restrict super admin dashboard to super admin role only
+- [ ] Business owners can only access their own business dashboard
+- [ ] Update authentication to check business ownership
+

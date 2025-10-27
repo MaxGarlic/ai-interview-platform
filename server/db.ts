@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, interviews, recordings, interviewResponses, interviewAccessLogs, InsertInterview, InsertRecording, InsertInterviewResponse, InsertInterviewAccessLog } from "../drizzle/schema";
+import { InsertUser, users, businesses, InsertBusiness, interviews, recordings, interviewResponses, interviewAccessLogs, InsertInterview, InsertRecording, InsertInterviewResponse, InsertInterviewAccessLog } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -171,5 +171,58 @@ export async function getAccessLogsByInterviewId(interviewId: string) {
   if (!db) return [];
   
   return await db.select().from(interviewAccessLogs).where(eq(interviewAccessLogs.interviewId, interviewId));
+}
+
+
+
+
+// ============================================================================
+// Business Management Functions
+// ============================================================================
+
+export async function createBusiness(business: InsertBusiness) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const [result] = await db.insert(businesses).values(business);
+  return await getBusinessById(Number(result.insertId));
+}
+
+export async function getAllBusinesses() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(businesses);
+}
+
+export async function getBusinessById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getBusinessByOwnerEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(businesses).where(eq(businesses.ownerEmail, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateBusiness(id: number, updates: Partial<InsertBusiness>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(businesses).set(updates).where(eq(businesses.id, id));
+  return await getBusinessById(id);
+}
+
+export async function getInterviewsByBusiness(businessId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(interviews).where(eq(interviews.businessId, businessId));
 }
 

@@ -22,6 +22,13 @@
       "when": 1761553371811,
       "tag": "0002_moaning_doctor_doom",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1761555928390,
+      "tag": "0003_slippery_sunspot",
+      "breakpoints": true
     }
   ]
 }

@@ -129,6 +129,104 @@ export const appRouter = router({
         return { success: true };
       }),
   }),
+
+  // Super Admin - Business Management
+  superAdmin: router({
+    // Create a new business
+    createBusiness: protectedProcedure
+      .input(z.object({
+        name: z.string(),
+        ownerEmail: z.string().email(),
+        category: z.enum([
+          "saas",
+          "ecommerce",
+          "healthcare",
+          "finance",
+          "education",
+          "consulting",
+          "real_estate",
+          "manufacturing",
+          "retail",
+          "other"
+        ]),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Check if user is super admin
+        if (ctx.user.role !== 'super_admin') {
+          throw new Error('Unauthorized: Super admin access required');
+        }
+        
+        const business = await db.createBusiness({
+          ...input,
+          status: 'pending',
+          invitationSent: 'no',
+          invitationAccepted: 'no',
+        });
+        
+        return business;
+      }),
+    
+    // List all businesses
+    listBusinesses: protectedProcedure
+      .query(async ({ ctx }) => {
+        if (ctx.user.role !== 'super_admin') {
+          throw new Error('Unauthorized: Super admin access required');
+        }
+        
+        return await db.getAllBusinesses();
+      }),
+    
+    // Get business by ID
+    getBusinessById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ ctx, input }) => {
+        if (ctx.user.role !== 'super_admin') {
+          throw new Error('Unauthorized: Super admin access required');
+        }
+        
+        return await db.getBusinessById(input.id);
+      }),
+    
+    // Update business
+    updateBusiness: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        ownerEmail: z.string().email().optional(),
+        category: z.enum([
+          "saas",
+          "ecommerce",
+          "healthcare",
+          "finance",
+          "education",
+          "consulting",
+          "real_estate",
+          "manufacturing",
+          "retail",
+          "other"
+        ]).optional(),
+        status: z.enum(['active', 'inactive', 'pending']).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== 'super_admin') {
+          throw new Error('Unauthorized: Super admin access required');
+        }
+        
+        const { id, ...updates } = input;
+        return await db.updateBusiness(id, updates);
+      }),
+    
+    // Get interviews for a business
+    getBusinessInterviews: protectedProcedure
+      .input(z.object({ businessId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        if (ctx.user.role !== 'super_admin') {
+          throw new Error('Unauthorized: Super admin access required');
+        }
+        
+        return await db.getInterviewsByBusiness(input.businessId);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
