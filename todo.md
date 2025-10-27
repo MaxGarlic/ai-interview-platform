@@ -367,3 +367,14 @@
 - [ ] Test new recording flow with real interview
 - [ ] Verify recordings now have tracks and download URLs
 
+
+
+
+## BUG: Recording Controls Disappeared After Media Check
+- [x] Recording start/stop indicators still present in code
+- [x] End Interview button still present in code
+- [x] Added timeout to media check (max 5 seconds) to prevent infinite waiting
+- [x] Recording controls render properly in interview step
+- [x] Updated Daily.co join to explicitly enable audio and video sources
+- [ ] Test that controls appear correctly with real microphone/camera
+

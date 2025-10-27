@@ -262,8 +262,16 @@ export default function InterviewLanding() {
       
       callObjectRef.current = callObject;
       
-      // Join the room
-      await callObject.join({ url: roomUrl });
+      // Join the room with audio and video enabled
+      await callObject.join({ 
+        url: roomUrl,
+        audioSource: true,
+        videoSource: true,
+      });
+      
+      console.log('Joined room, checking local participant...');
+      const participants = callObject.participants();
+      console.log('Participants after join:', participants);
       
       // Listen for recording events
       callObject.on('recording-started', (event: any) => {
@@ -330,11 +338,15 @@ export default function InterviewLanding() {
       // Wait for participant to be fully connected before starting recording
       console.log('Waiting for participant to be fully connected...');
       await new Promise((resolve) => {
+        let attempts = 0;
+        const maxAttempts = 10; // Max 5 seconds (10 * 500ms)
+        
         const checkParticipant = () => {
+          attempts++;
           const participants = callObject.participants();
           const localParticipant = participants.local;
           
-          console.log('Checking participant status:', {
+          console.log('Checking participant status (attempt', attempts, '):', {
             hasVideo: localParticipant?.video,
             hasAudio: localParticipant?.audio,
           });
@@ -342,6 +354,9 @@ export default function InterviewLanding() {
           // Check if local participant has media tracks
           if (localParticipant && (localParticipant.video || localParticipant.audio)) {
             console.log('Participant media ready!');
+            resolve(true);
+          } else if (attempts >= maxAttempts) {
+            console.warn('Timeout waiting for participant media, starting recording anyway');
             resolve(true);
           } else {
             // Retry after 500ms
