@@ -12,7 +12,7 @@ export default function InterviewLanding() {
   const [, params] = useRoute("/interview/:linkId");
   const linkId = params?.linkId || "";
   
-  const [step, setStep] = useState<'loading' | 'welcome' | 'name-confirm' | 'setup' | 'countdown' | 'interview' | 'error'>('loading');
+  const [step, setStep] = useState<'loading' | 'welcome' | 'name-confirm' | 'setup' | 'countdown' | 'interview' | 'error' | 'completed'>('loading');
   const [confirmedName, setConfirmedName] = useState("");
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(true);
@@ -53,8 +53,7 @@ export default function InterviewLanding() {
       setError("Interview not found or has expired");
     } else if (interview) {
       if (interview.status === 'completed') {
-        setStep('error');
-        setError("This interview has already been completed");
+        setStep('completed');
       } else if (interview.status === 'expired') {
         setStep('error');
         setError("This interview link has expired");
@@ -276,8 +275,7 @@ export default function InterviewLanding() {
           callObject.destroy();
           
           // Show completion message
-          setStep('error'); // Reusing error step for completion message
-          setError('Interview completed! Thank you for your time.');
+          setStep('completed');
           
         } catch (err: any) {
           console.error('Error completing interview:', err);
@@ -302,6 +300,43 @@ export default function InterviewLanding() {
           <Loader2 className="h-12 w-12 animate-spin text-indigo-600 mx-auto mb-4" />
           <p className="text-slate-600">Loading interview...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (step === 'completed') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center p-8">
+        <Card className="max-w-md w-full">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+              <CheckCircle2 className="h-8 w-8 text-green-600" />
+            </div>
+            <CardTitle className="text-2xl">Interview Completed!</CardTitle>
+            <CardDescription className="text-base mt-2">
+              Thank you for your time, {interview?.intervieweeName}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <p className="text-sm text-green-800 text-center">
+                Your interview has been successfully recorded and submitted.
+              </p>
+            </div>
+            <div className="text-center text-sm text-slate-600">
+              <p>Interview created on {interview?.createdAt ? new Date(interview.createdAt).toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric'
+              }) : 'N/A'}</p>
+            </div>
+            <div className="pt-4">
+              <p className="text-xs text-slate-500 text-center">
+                You can now close this window. The team at {interview?.companyName} will review your responses.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }
