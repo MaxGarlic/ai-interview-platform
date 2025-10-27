@@ -340,3 +340,16 @@
 - [x] Color-code different statuses for easy visual identification
 - [ ] Add status change history/audit log (future enhancement)
 
+
+
+
+## BUG: Recordings Not Being Captured (CRITICAL)
+- [x] Fix recording start when interview begins
+- [x] Ensure recording ID is captured from Daily.co API response
+- [x] Use ref to store recording ID to avoid closure issues in event handlers
+- [x] Save recording to database when interview completes
+- [x] Add comprehensive logging for debugging
+- [x] Fetch recording URL from Daily.co API after completion (auto-fetches every 5s)
+- [ ] Test end-to-end recording flow with real interview
+- [ ] Verify recordings appear in viewer modal
+

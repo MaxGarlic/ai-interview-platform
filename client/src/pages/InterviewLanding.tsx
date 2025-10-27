@@ -31,6 +31,7 @@ export default function InterviewLanding() {
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const callObjectRef = useRef<any>(null);
+  const recordingIdRef = useRef<string | null>(null);
   
   const createRoomMutation = trpc.daily.createRoom.useMutation();
   const updateStatusMutation = trpc.interview.updateStatus.useMutation();
@@ -266,8 +267,12 @@ export default function InterviewLanding() {
       
       // Listen for recording events
       callObject.on('recording-started', (event: any) => {
-        console.log('Recording started:', event);
-        setRecordingId(event.recordingId);
+        console.log('Recording started event:', event);
+        if (event.recordingId) {
+          setRecordingId(event.recordingId);
+          recordingIdRef.current = event.recordingId;
+          console.log('Recording ID from event saved to ref:', event.recordingId);
+        }
         setIsRecording(true);
       });
       
@@ -279,23 +284,32 @@ export default function InterviewLanding() {
       // Listen for user leaving the call
       callObject.on('left-meeting', async (event: any) => {
         console.log('User left meeting:', event);
+        console.log('Current recording ID:', recordingId);
+        console.log('Is recording:', isRecording);
         
         try {
           // Stop recording if still recording
           if (isRecording && roomName) {
+            console.log('Stopping recording for room:', roomName);
             await stopRecordingMutation.mutateAsync({ roomName });
           }
           
-          // Save recording info to database
-          if (interview?.id && recordingId) {
+          // Save recording info to database (use ref to avoid closure issues)
+          const currentRecordingId = recordingIdRef.current;
+          if (interview?.id && currentRecordingId) {
+            console.log('Saving recording to database:', { interviewId: interview.id, recordingId: currentRecordingId });
             await updateRecordingInfoMutation.mutateAsync({
               interviewId: interview.id,
-              recordingId: recordingId,
+              recordingId: currentRecordingId,
             });
+            console.log('Recording saved successfully');
+          } else {
+            console.warn('Cannot save recording - missing interview ID or recording ID:', { interviewId: interview?.id, recordingId: currentRecordingId });
           }
           
           // Update interview status to completed
           if (interview?.id) {
+            console.log('Updating interview status to completed');
             await updateStatusMutation.mutateAsync({
               id: interview.id,
               status: 'completed',
@@ -316,6 +330,13 @@ export default function InterviewLanding() {
       // Start recording
       const recordingResult = await startRecordingMutation.mutateAsync({ roomName });
       console.log('Recording started:', recordingResult);
+      
+      // Save the recording ID from the API response
+      if (recordingResult?.recordingId) {
+        setRecordingId(recordingResult.recordingId);
+        recordingIdRef.current = recordingResult.recordingId;
+        console.log('Recording ID captured and saved to ref:', recordingResult.recordingId);
+      }
       
     } catch (err: any) {
       console.error("Failed to start interview:", err);
