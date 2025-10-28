@@ -91,6 +91,9 @@ export const interviews = mysqlTable("interviews", {
   uniqueLink: varchar("uniqueLink", { length: 128 }).notNull().unique(),
   dailyRoomUrl: text("dailyRoomUrl"),
   dailyRoomName: varchar("dailyRoomName", { length: 255 }),
+  elevenLabsConversationId: varchar("elevenLabsConversationId", { length: 255 }), // ElevenLabs conversation ID
+  elevenLabsAgentId: varchar("elevenLabsAgentId", { length: 255 }), // ElevenLabs agent ID used
+  transcript: json("transcript"), // Full conversation transcript
   startedAt: timestamp("startedAt"),
   completedAt: timestamp("completedAt"),
   released: mysqlEnum("released", ["yes", "no"]).default("no").notNull(),

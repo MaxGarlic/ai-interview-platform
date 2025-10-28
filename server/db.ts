@@ -128,6 +128,13 @@ export async function updateInterviewStatus(id: string, status: "designed" | "se
   await db.update(interviews).set({ status }).where(eq(interviews.id, id));
 }
 
+export async function updateInterview(id: string, data: Partial<InsertInterview>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(interviews).set(data).where(eq(interviews.id, id));
+}
+
 export async function releaseInterview(id: string, released: "yes" | "no", userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");

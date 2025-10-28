@@ -43,6 +43,13 @@
       "when": 1761585918461,
       "tag": "0005_sticky_vin_gonzales",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1761611204132,
+      "tag": "0006_lush_photon",
+      "breakpoints": true
     }
   ]
 }

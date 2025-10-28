@@ -79,6 +79,11 @@ export default function Home() {
                     Super Admin
                   </Button>
                 </Link>
+                <Link href="/admin/settings">
+                  <Button size="lg" variant="outline">
+                    Settings
+                  </Button>
+                </Link>
               </div>
             </div>
           ) : (

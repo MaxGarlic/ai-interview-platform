@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { createDailyRoom, startRecording, stopRecording, getRecording } from "./daily";
+import { startConversationalAgent, getConversation, getTranscript, endConversation } from "./elevenlabs";
 import { nanoid } from "nanoid";
 import * as db from "./db";
 
@@ -83,6 +84,58 @@ export const appRouter = router({
           console.error('Failed to fetch recording URL:', error);
           return { success: false, error: error.message };
         }
+      }),
+  }),
+
+  // ElevenLabs Conversational AI
+  elevenlabs: router({
+    startAgent: protectedProcedure
+      .input(z.object({
+        agentId: z.string(),
+        dailyRoomUrl: z.string(),
+        interviewId: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        // Get interview details
+        const interview = await db.getInterviewById(input.interviewId);
+        if (!interview) {
+          throw new Error('Interview not found');
+        }
+        
+        // Start the conversational agent
+        const result = await startConversationalAgent({
+          agentId: input.agentId,
+          dailyRoomUrl: input.dailyRoomUrl,
+          intervieweeName: interview.intervieweeName,
+          companyName: interview.companyName,
+          industry: interview.industry,
+        });
+        
+        // Update interview with conversation ID
+        await db.updateInterview(input.interviewId, {
+          elevenLabsConversationId: result.conversationId,
+          elevenLabsAgentId: input.agentId,
+        });
+        
+        return result;
+      }),
+    
+    getConversation: protectedProcedure
+      .input(z.object({ conversationId: z.string() }))
+      .query(async ({ input }) => {
+        return await getConversation(input.conversationId);
+      }),
+    
+    getTranscript: protectedProcedure
+      .input(z.object({ conversationId: z.string() }))
+      .query(async ({ input }) => {
+        return await getTranscript(input.conversationId);
+      }),
+    
+    endConversation: protectedProcedure
+      .input(z.object({ conversationId: z.string() }))
+      .mutation(async ({ input }) => {
+        return await endConversation(input.conversationId);
       }),
   }),
 

@@ -12,6 +12,7 @@ import InterviewLanding from "./pages/InterviewLanding";
 import BusinessDashboard from "./pages/BusinessDashboard";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import QuickCreateInterview from "./pages/QuickCreateInterview";
+import Settings from "./pages/Settings";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route path="/admin/create-interview" component={CreateInterview} />
       <Route path="/admin/quick-create" component={QuickCreateInterview} />
+      <Route path="/admin/settings" component={Settings} />
       <Route path="/business/dashboard" component={BusinessDashboard} />
       <Route path="/super-admin/dashboard" component={SuperAdminDashboard} />
       <Route path="/interview/:linkId" component={InterviewLanding} />

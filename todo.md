@@ -378,3 +378,27 @@
 - [x] Updated Daily.co join to explicitly enable audio and video sources
 - [ ] Test that controls appear correctly with real microphone/camera
 
+
+
+
+## BUG: Auto Recording Not Starting
+- [ ] Recording not starting automatically when interview begins
+- [ ] Check if startRecording mutation is being called
+- [ ] Verify Daily.co API response
+- [ ] Add error handling for recording start failures
+- [ ] Show user feedback when recording starts/fails
+
+## ElevenLabs Voice Agent Integration (NEW REQUEST)
+- [x] Integrate ElevenLabs Conversational AI agent
+- [x] Configure agent to join Daily.co room automatically
+- [x] Create ElevenLabs API integration module
+- [x] Add database fields for conversation tracking
+- [x] Create Settings page for agent configuration
+- [x] Add agent ID input in Settings
+- [x] Store agent ID in localStorage
+- [x] Start agent automatically when interview begins
+- [x] Add tRPC endpoints for agent management
+- [ ] Capture conversation transcript after interview ends
+- [ ] Display transcript in admin dashboard
+- [ ] Test agent interaction with real interviewee
+

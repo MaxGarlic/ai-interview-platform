@@ -38,6 +38,7 @@ export default function InterviewLanding() {
   const startRecordingMutation = trpc.daily.startRecording.useMutation();
   const stopRecordingMutation = trpc.daily.stopRecording.useMutation();
   const updateRecordingInfoMutation = trpc.interview.updateRecordingInfo.useMutation();
+  const startAgentMutation = trpc.elevenlabs.startAgent.useMutation();
   
   const interviewQuery = trpc.interview.getByLink.useQuery(
     { uniqueLink: linkId },
@@ -378,6 +379,25 @@ export default function InterviewLanding() {
         setRecordingId(recordingResult.recordingId);
         recordingIdRef.current = recordingResult.recordingId;
         console.log('Recording ID captured and saved to ref:', recordingResult.recordingId);
+      }
+      
+      // Start ElevenLabs AI agent
+      const agentId = localStorage.getItem('elevenLabsAgentId');
+      if (agentId && interview?.id) {
+        try {
+          console.log('Starting ElevenLabs agent...');
+          const agentResult = await startAgentMutation.mutateAsync({
+            agentId,
+            dailyRoomUrl: roomUrl,
+            interviewId: interview.id,
+          });
+          console.log('Agent started:', agentResult);
+        } catch (agentError: any) {
+          console.error('Failed to start agent (continuing anyway):', agentError);
+          // Don't fail the interview if agent fails to start
+        }
+      } else {
+        console.warn('No ElevenLabs agent ID configured. Skipping agent start.');
       }
       
     } catch (err: any) {
