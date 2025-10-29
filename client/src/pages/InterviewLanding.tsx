@@ -224,55 +224,82 @@ export default function InterviewLanding() {
   // Start interview with Daily.co
   const startInterview = async () => {
     try {
-      console.log("Starting interview...");
+      console.log("=== STARTING INTERVIEW ===");
+      console.log("Step 1: Setting step to 'interview'");
       setStep('interview');
       
-      // Create Daily.co room
-      const roomData = await createRoomMutation.mutateAsync({ interviewId: interview?.id || '' });
-      const roomUrl = roomData.roomUrl;
-      const roomName = roomData.roomName;
+      // Give React time to render the interview UI
+      await new Promise(resolve => setTimeout(resolve, 100));
       
-      console.log("Room created:", roomUrl);
-      setDailyRoomUrl(roomUrl);
-      
-      // Update interview status to in_progress
-      if (interview?.id) {
-        await updateStatusMutation.mutateAsync({
-          id: interview.id,
-          status: 'in_progress',
-        });
+      console.log("Step 2: Creating Daily.co room");
+      let roomUrl: string;
+      let roomName: string;
+      try {
+        const roomData = await createRoomMutation.mutateAsync({ interviewId: interview?.id || '' });
+        roomUrl = roomData.roomUrl;
+        roomName = roomData.roomName;
+        console.log("✓ Room created:", roomUrl);
+        setDailyRoomUrl(roomUrl);
+      } catch (error: any) {
+        console.error("✗ Failed to create room:", error);
+        throw new Error(`Failed to create video room: ${error.message}`);
       }
       
-      // Import and initialize Daily
-      const DailyIframe = (await import('@daily-co/daily-js')).default;
-      const callObject = DailyIframe.createFrame({
-        showLeaveButton: true,
-        showFullscreenButton: true,
-        showLocalVideo: true,
-        showParticipantsBar: true,
-        iframeStyle: {
-          position: 'fixed',
-          top: '0',
-          left: '0',
-          width: '100%',
-          height: '100%',
-          border: '0',
-          zIndex: '1000',
-        },
-      });
+      console.log("Step 3: Updating interview status to in_progress");
+      if (interview?.id) {
+        try {
+          await updateStatusMutation.mutateAsync({
+            id: interview.id,
+            status: 'in_progress',
+          });
+          console.log("✓ Status updated to in_progress");
+        } catch (error: any) {
+          console.error("✗ Failed to update status (continuing anyway):", error);
+        }
+      }
+      
+      console.log("Step 4: Initializing Daily.co iframe");
+      let callObject: any;
+      try {
+        const DailyIframe = (await import('@daily-co/daily-js')).default;
+        callObject = DailyIframe.createFrame({
+          showLeaveButton: true,
+          showFullscreenButton: true,
+          showLocalVideo: true,
+          showParticipantsBar: true,
+          iframeStyle: {
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            width: '100%',
+            height: '100%',
+            border: '0',
+            zIndex: '1000',
+          },
+        });
+        console.log("✓ Daily.co iframe created");
+      } catch (error: any) {
+        console.error("✗ Failed to create Daily.co iframe:", error);
+        throw new Error(`Failed to initialize video interface: ${error.message}`);
+      }
       
       callObjectRef.current = callObject;
       
-      // Join the room with audio and video enabled
-      await callObject.join({ 
-        url: roomUrl,
-        audioSource: true,
-        videoSource: true,
-      });
+      console.log("Step 5: Joining Daily.co room");
+      try {
+        await callObject.join({ 
+          url: roomUrl,
+          audioSource: true,
+          videoSource: true,
+        });
+        console.log("✓ Joined room successfully");
+      } catch (error: any) {
+        console.error("✗ Failed to join room:", error);
+        throw new Error(`Failed to join video room: ${error.message}`);
+      }
       
-      console.log('Joined room, checking local participant...');
       const participants = callObject.participants();
-      console.log('Participants after join:', participants);
+      console.log('Participants in room:', participants);
       
       // Listen for recording events
       callObject.on('recording-started', (event: any) => {
@@ -369,36 +396,44 @@ export default function InterviewLanding() {
         setTimeout(checkParticipant, 1000);
       });
       
-      // Start recording
-      console.log('Starting recording...');
-      const recordingResult = await startRecordingMutation.mutateAsync({ roomName });
-      console.log('Recording started:', recordingResult);
-      
-      // Save the recording ID from the API response
-      if (recordingResult?.recordingId) {
-        setRecordingId(recordingResult.recordingId);
-        recordingIdRef.current = recordingResult.recordingId;
-        console.log('Recording ID captured and saved to ref:', recordingResult.recordingId);
+      // Start recording (non-blocking - interview continues even if this fails)
+      console.log("Step 6: Starting recording");
+      try {
+        const recordingResult = await startRecordingMutation.mutateAsync({ roomName });
+        console.log("✓ Recording started:", recordingResult);
+        
+        // Save the recording ID from the API response
+        if (recordingResult?.recordingId) {
+          setRecordingId(recordingResult.recordingId);
+          recordingIdRef.current = recordingResult.recordingId;
+          setIsRecording(true);
+          console.log("✓ Recording ID saved:", recordingResult.recordingId);
+        }
+      } catch (error: any) {
+        console.error("✗ Failed to start recording (continuing interview anyway):", error);
+        // Don't throw - allow interview to continue without recording
       }
       
-      // Start ElevenLabs AI agent
+      // Start ElevenLabs AI agent (non-blocking)
+      console.log("Step 7: Starting ElevenLabs AI agent");
       const agentId = localStorage.getItem('elevenLabsAgentId');
       if (agentId && interview?.id) {
         try {
-          console.log('Starting ElevenLabs agent...');
           const agentResult = await startAgentMutation.mutateAsync({
             agentId,
             dailyRoomUrl: roomUrl,
             interviewId: interview.id,
           });
-          console.log('Agent started:', agentResult);
+          console.log("✓ Agent started:", agentResult);
         } catch (agentError: any) {
-          console.error('Failed to start agent (continuing anyway):', agentError);
-          // Don't fail the interview if agent fails to start
+          console.error("✗ Failed to start agent (continuing anyway):", agentError);
         }
       } else {
-        console.warn('No ElevenLabs agent ID configured. Skipping agent start.');
+        console.log("→ No agent ID configured, skipping agent start");
       }
+      
+      console.log("=== INTERVIEW STARTED SUCCESSFULLY ===");
+      console.log("UI should now show: Daily.co iframe + End Interview button + Recording indicator");
       
     } catch (err: any) {
       console.error("Failed to start interview:", err);
@@ -777,9 +812,13 @@ export default function InterviewLanding() {
   if (step === 'interview') {
     const handleEndInterview = async () => {
       if (window.confirm('Are you sure you want to end this interview?')) {
+        console.log('User clicked End Interview');
         const callObject = callObjectRef.current;
         if (callObject) {
+          console.log('Leaving Daily.co room...');
           await callObject.leave();
+        } else {
+          console.error('No call object found!');
         }
       }
     };
@@ -788,25 +827,40 @@ export default function InterviewLanding() {
       <div className="min-h-screen relative">
         {/* Daily.co iframe will be injected here */}
         
-        {/* Custom End Interview Button Overlay */}
-        <div className="fixed top-4 right-4 z-[2000]">
+        {/* Top Control Bar - ALWAYS VISIBLE */}
+        <div className="fixed top-0 left-0 right-0 z-[2000] bg-black/80 backdrop-blur-sm text-white px-4 py-3 flex items-center justify-between">
+          {/* Left: Status Indicators */}
+          <div className="flex items-center gap-4">
+            {/* Recording Status */}
+            {isRecording ? (
+              <div className="flex items-center gap-2 bg-red-600 px-3 py-1.5 rounded-full">
+                <div className="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></div>
+                <span className="text-sm font-semibold">Recording</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 bg-yellow-600 px-3 py-1.5 rounded-full">
+                <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
+                <span className="text-sm font-semibold">Not Recording</span>
+              </div>
+            )}
+            
+            {/* Interview Info */}
+            <div className="text-sm">
+              <span className="text-slate-300">Interview with</span>
+              <span className="ml-1 font-semibold">{interview?.companyName || 'TBD'}</span>
+            </div>
+          </div>
+          
+          {/* Right: End Button */}
           <Button 
             onClick={handleEndInterview}
             variant="destructive"
             size="lg"
-            className="shadow-lg"
+            className="shadow-lg font-semibold"
           >
             End Interview
           </Button>
         </div>
-        
-        {/* Recording Indicator */}
-        {isRecording && (
-          <div className="fixed top-4 left-4 z-[2000] bg-red-600 text-white px-4 py-2 rounded-full flex items-center gap-2 shadow-lg">
-            <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
-            <span className="font-semibold">Recording</span>
-          </div>
-        )}
       </div>
     );
   }
